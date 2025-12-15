@@ -1,0 +1,73 @@
+/* ==================================== */
+/* BASE.CSS - Базовые стили и переменные */
+/* Принцип SOLID: Single Responsibility */
+/* Отвечает только за базовые настройки */
+/* ==================================== */
+
+:root {
+    /* Цвета (Обновлены согласно a.txt) */
+    --color-primary: #346AFE; /* Синий (акцентный, фон навигации) */
+    --color-background-app: #FFFFFF; /* БЕЛЫЙ: Самый внешний фон (как у пустого состояния чата) */
+    --color-background-1: #FFFFFF; /* БЕЛЫЙ: Фон элементов чата (карточек) */
+    --color-background-2: #EFEFF1; /* СВЕТЛО-СЕРЫЙ: Фон Sidebar, ВНУТРЕННИЙ фон Chat List, Поиск */
+    --color-background-message: #F8F8F8; /* НОВЫЙ: Фон для пузырей сообщений */
+    --color-background-hover: rgba(52, 106, 254, 0.05); /* Легкий синий ховер */
+    --color-background-selected: #EFEFF1; 
+    --color-text-active: #FFFFFF; /* Белый (для активного пункта) */
+    --color-text-inactive: #ACADB2; /* Серый (для неактивного текста, таймстемпа) */
+    --color-text-dark: #02060F; /* Темный (заголовок чата, имя пользователя) */
+    --color-divider: #E2E2E2; /* Разделитель */
+    --color-online: #37E342; /* Зеленыый (онлайн статус) */
+    --color-delete-bg: #F22C2C; /* Красный (для свайпа/удаления) */
+
+    /* Шрифты (Убедитесь, что они подключены) */
+    --font-family-main: 'Suisse Intl', sans-serif; 
+    --font-family-accent: 'Manrope', sans-serif;
+
+    /* Размеры (Соответствуют a.txt) */
+    --sidebar-width: 129px;
+    --chatlist-width: 660px;
+    --logo-bg-height: 83px; 
+    --icon-size: 44px;
+    --chat-item-height: 83px; 
+    --gap-vertical: 22px; 
+    --header-height: 74px; /* ИЗМЕНЕНО: по макету (Frame 75) */
+}
+
+/* Сброс стилей и базовые настройки макета */
+body {
+    font-family: var(--font-family-main);
+    margin: 0;
+    padding: 0;
+    height: 100vh;
+    overflow: hidden; 
+    background-color: var(--color-background-app);
+}
+
+/* Для страницы контактов - полная высота без прокрутки */
+body.contacts-page {
+    overflow: hidden;
+    height: 100vh;
+    width: 100vw;
+}
+
+html {
+    height: 100%;
+    width: 100%;
+}
+
+/* Класс-помощник для скрытия элементов */
+.hidden {
+    display: none !important;
+}
+
+.container {
+    width: 100%;
+    height: 100vh;
+}
+
+.app {
+    display: flex;
+    height: 100vh;
+}
+

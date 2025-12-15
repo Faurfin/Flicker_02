@@ -1,0 +1,208 @@
+/* ==================================== */
+/* SETTINGS.CSS - Стили вкладки настроек */
+/* Принцип SOLID: Single Responsibility */
+/* Отвечает только за стили настроек */
+/* ==================================== */
+
+.settings-section {
+    display: flex;
+    flex-direction: row;
+    gap: 10px;
+    flex-grow: 1;
+    height: 100vh;
+    padding: 8px 17px 8px 15px;
+    box-sizing: border-box;
+    margin-left: 0;
+}
+
+.settings-container {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    width: 660px;
+    height: 1059px;
+    flex-shrink: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+.settings-title {
+    font-family: var(--font-family-main);
+    font-weight: 600;
+    font-size: 48px;
+    line-height: 1.25em;
+    color: var(--color-text-dark);
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 69px;
+    box-sizing: border-box;
+}
+
+.settings-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    padding: 4px;
+    width: 100%;
+    height: 985px;
+    background: var(--color-background-2);
+    border-radius: 20px;
+    box-sizing: border-box;
+    overflow-y: auto;
+}
+
+.settings-list::-webkit-scrollbar {
+    width: 4px;
+}
+
+.settings-list::-webkit-scrollbar-thumb {
+    background-color: var(--color-text-inactive);
+    border-radius: 2px;
+}
+
+.settings-list::-webkit-scrollbar-track {
+    background-color: transparent;
+}
+
+.settings-item {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    width: 100%;
+    background: transparent;
+}
+
+.settings-item-highlighted {
+    background: #E5E5E5;
+}
+
+.settings-item-content {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 16px;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.settings-item-left {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
+    flex-grow: 1;
+}
+
+.settings-item-icon {
+    flex-shrink: 0;
+}
+
+.settings-avatar {
+    width: 76px;
+    height: 76px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.settings-item-text {
+    display: flex;
+    flex-direction: column;
+    width: 460px;
+    box-sizing: border-box;
+}
+
+.settings-item-title {
+    font-family: var(--font-family-main);
+    font-weight: 600;
+    font-size: 20px;
+    line-height: 1.2em;
+    color: var(--color-text-dark);
+    width: 100%;
+}
+
+.settings-item-subtitle {
+    font-family: var(--font-family-main);
+    font-weight: 450;
+    font-size: 16px;
+    line-height: 1.125em;
+    color: var(--color-text-inactive);
+    width: 100%;
+    height: 39px;
+    box-sizing: border-box;
+}
+
+.settings-item-arrow {
+    width: 24px;
+    height: 24px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.settings-item-arrow img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    filter: brightness(0) invert(1);
+}
+
+.settings-item-divider {
+    width: 100%;
+    height: 1px;
+    background: var(--color-divider);
+}
+
+.settings-item-last .settings-item-divider {
+    display: none;
+}
+
+.settings-info {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 30px;
+    padding: 83px 278px;
+    width: 1093px;
+    height: 1059px;
+    background: var(--color-background-2);
+    border-radius: 30px;
+    box-sizing: border-box;
+    flex-shrink: 0;
+}
+
+.settings-info-content {
+    display: flex;
+    flex-direction: column;
+    gap: 26px;
+    width: 537px;
+    align-items: center;
+}
+
+.settings-info-illustration {
+    width: 309px;
+    height: 325.75px;
+    flex-shrink: 0;
+}
+
+.settings-info-illustration img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.settings-info-text {
+    font-family: var(--font-family-main);
+    font-weight: 450;
+    font-size: 44px;
+    line-height: 1.0909090909090908em;
+    letter-spacing: -0.03em;
+    text-align: center;
+    color: var(--color-primary);
+    width: 100%;
+}
+

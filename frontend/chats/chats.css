@@ -1,0 +1,4886 @@
+/* ==================================== */
+/* 0. ГЛОБАЛЬНЫЕ СТИЛИ И ПЕРЕМЕННЫЕ     */
+/* ==================================== */
+
+:root {
+  /* Цвета (Обновлены согласно a.txt) */
+  --color-primary: #346afe; /* Синий (акцентный, фон навигации) */
+  --color-accent-danger: #dc1010; /* Красный для состояний ошибок */
+  --color-background-app: #f5f5f5; /* ФОН ЭКРАНА как в Main-Chats на макете */
+  --color-background-1: #ffffff; /* БЕЛЫЙ: Фон элементов чата (карточек) */
+  --color-background-2: #efeff1; /* СВЕТЛО-СЕРЫЙ: Фон Sidebar, ВНУТРЕННИЙ фон Chat List, Поиск */
+  --color-background-message: #f8f8f8; /* НОВЫЙ: Фон для пузырей сообщений */
+  --color-background-hover: rgba(52, 106, 254, 0.05); /* Легкий синий ховер */
+  --color-search-pill-bg: #f7f7f7;
+  --color-search-pill-empty: #f3e5e6;
+
+  /* === НОВЫЙ: Цвет выделения сообщения === */
+  --color-background-selected: #efeff1;
+
+  --color-text-active: #ffffff; /* Белый (для активного пункта) */
+  --color-text-inactive: #acadb2; /* Серый (для неактивного текста, таймстемпа) */
+  --color-text-dark: #02060f; /* Темный (заголовок чата, имя пользователя) */
+  --color-divider: #e2e2e2; /* Разделитель */
+  --color-online: #37e342; /* Зеленыый (онлайн статус) */
+  --color-delete-bg: #f22c2c; /* Красный (для свайпа/удаления) */
+
+  /* Шрифты (Убедитесь, что они подключены) */
+  --font-family-main: "Suisse Intl", sans-serif;
+  --font-family-accent: "Manrope", sans-serif;
+
+  /* Размеры (Соответствуют a.txt) */
+  --sidebar-width: 129px;
+  --chatlist-width: 660px;
+  --logo-bg-height: 83px;
+  --icon-size: 44px;
+  --chat-item-height: 83px;
+  --gap-vertical: 22px;
+  --header-height: 74px; /* ИЗМЕНЕНО: по макету (Frame 75) */
+}
+
+/* Сброс стилей и базовые настройки макета */
+body {
+  font-family: var(--font-family-main);
+  margin: 0;
+  padding: 0;
+  height: 100vh;
+  overflow: hidden;
+
+  /* ИЗМЕНЕНО: Установлен общий фон страницы из Figma (Main-Chats) */
+  background-color: var(--color-background-app);
+}
+
+/* Класс-помощник для скрытия элементов */
+.hidden {
+  display: none !important;
+}
+
+.container {
+  width: 100%;
+  height: 100vh;
+}
+
+.app {
+  display: flex;
+  height: 100vh;
+}
+
+/* ==================================== */
+/* 1. ЛЕВАЯ БОКОВАЯ ПАНЕЛЬ (SIDEBAR)    */
+/* (Финальная версия с ИСПРАВЛЕННЫМ "выступом") */
+/* ==================================== */
+
+/* ==================================== */
+/* 1. ЛЕВАЯ БОКОВАЯ ПАНЕЛЬ (SIDEBAR)    */
+/* (Финальная версия с "ушками" и белой иконкой) */
+/* ==================================== */
+
+/* 1.1. Контейнер Sidebar (светло-серый, как на картинке) */
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: center;
+  width: var(--sidebar-width); /* 129px */
+  height: 100%;
+  position: relative;
+  flex-shrink: 0;
+  padding: 0;
+  box-sizing: border-box;
+  /* Фон Sidebar (Светло-серый) - ЭТО ПРАВИЛЬНО, КАК НА КАРТИНКЕ */
+  background: var(--color-background-2);
+  /* ВАЖНО: overflow: visible, чтобы "ушки" не обрезались */
+  overflow: visible;
+  z-index: 10; /* Ставим сайдбар выше, чтобы "ушки" легли поверх chat-list */
+}
+
+/* 1.2. Общая навигация (Меню) */
+.menu {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  height: 100%;
+  width: 100%;
+  /* Паддинги: 38px сверху/снизу, 20px по бокам */
+  padding: 38px 20px;
+  box-sizing: border-box;
+}
+
+.nav {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--gap-vertical);
+  width: 100%;
+}
+
+.menu-top {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--gap-vertical);
+  width: 100%;
+  margin-top: 0;
+  flex-shrink: 0;
+}
+
+.menu-bottom {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--gap-vertical);
+  width: 100%;
+  flex-shrink: 0;
+}
+
+/* --- 1.3. Пункты меню (nav-button) --- */
+.nav-button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  box-sizing: border-box;
+  gap: 5px;
+
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  text-decoration: none;
+  transition: color 0.2s, background-color 0.2s;
+
+  /* Базовые padding и radius (для неактивных) */
+  padding: 10px 12px;
+  border-radius: 16px;
+  position: relative;
+  z-index: 1;
+}
+
+/* Контейнер иконки (без рамки) */
+.nav-icon-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: var(--icon-size); /* 44px */
+  height: var(--icon-size);
+  border-radius: 50%;
+  box-sizing: border-box;
+  overflow: hidden;
+  padding: 0;
+  border: none;
+  background: transparent;
+}
+
+/* Иконки внутри (неактивные) */
+.nav-button img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  transition: filter 0.2s;
+  /* НЕ-активная иконка (серая) - 
+        (Если иконки изначально серые, это не нужно)
+        filter: grayscale(100%) opacity(0.5); 
+        */
+}
+
+/* Текст подписи (серый по умолчанию) */
+.nav-button span {
+  font-family: var(--font-family-main);
+  font-weight: 400;
+  font-size: 14px;
+  line-height: 16px;
+  text-align: center;
+  letter-spacing: -0.03em;
+  color: var(--color-text-inactive);
+  width: 100%;
+}
+
+/* --- 1.4. Активный пункт (БЕЗ синей формы) --- */
+.nav-button.active {
+  background: transparent; /* убираем синюю “ушастую” подложку полностью */
+  border-radius: 16px;
+  margin-right: 0;
+  padding: 10px 12px;
+}
+
+.nav-button.active img {
+  filter: none; /* оставляем иконку в исходном цвете */
+}
+
+.nav-button.active span {
+  color: #346afe; /* только текст становится синим, как в макете */
+  font-weight: 500;
+}
+
+/* Верхнее "ушко" */
+.nav-button.active::before {
+  top: -20px; /* Сдвигаем на высоту нового "ушка" */
+  border-bottom-right-radius: 20px; /* Радиус равен высоте "ушка" */
+  /* Тень: X-сдвиг=0, Y-сдвиг=20px, ЦВЕТ = ФОН САЙДБАРА (Светло-серый) */
+  box-shadow: 0 20px 0 0 var(--color-background-2);
+}
+
+/* Нижнее "ушко" */
+.nav-button.active::after {
+  bottom: -20px; /* Сдвигаем на высоту нового "ушка" */
+  border-top-right-radius: 20px; /* Радиус равен высоте "ушка" */
+  /* Тень: X-сдвиг=0, Y-сдвиг=-20px, ЦВЕТ = ФОН САЙДБАРА (Светло-серый) */
+  box-shadow: 0 -20px 0 0 var(--color-background-2);
+  /* ==================================== */
+}
+
+/* ==================================== */
+/* 2. СПИСОК ЧАТОВ (CHAT LIST)          */
+/* (Остальная часть файла без изменений) */
+/* ==================================== */
+
+.chat-list {
+  width: var(--chatlist-width);
+  height: 100vh;
+  /* Отступы из Figma: top: 8px, left: 144px (129+15), right: 814px (144+660+10) */
+  padding: 8px 0;
+  margin-left: 15px;
+  margin-right: 10px;
+
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+
+  background: transparent;
+  flex-shrink: 0;
+
+  /* Добавляем z-index, чтобы он был "под" ушками сайдбара */
+  position: relative;
+  z-index: 1;
+  transition: width 0.3s ease, margin-right 0.3s ease;
+}
+
+/* Когда профиль открыт, список чатов уменьшается по ширине, но остается списком */
+.app.profile-open .chat-list {
+  width: calc(438px + 30px); /* Ширина элемента + отступы */
+  margin-right: 10px;
+}
+
+/* --- 2.1. Секция Поиска (.search) --- */
+.search {
+  flex-shrink: 0;
+  margin-bottom: 5px;
+  padding: 0 4px;
+}
+
+.search-form {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  height: 47px;
+
+  /* Первое число - верх/низ, ВТОРОЕ число - лево/право */
+  /* Например, измените 16px на 12px, если хотите лупу ближе к краю */
+  padding: 15px 25px;
+
+  box-sizing: border-box;
+  background: var(--color-background-2);
+  border-radius: 23.5px;
+  position: relative;
+}
+
+.search-input {
+  /* flex-grow: 1; - Это уже есть и это правильно */
+  flex-grow: 1;
+  border: none;
+  background: transparent;
+  outline: none;
+  font-family: var(--font-family-main);
+  font-weight: 400;
+  font-size: 16px;
+  line-height: 16px;
+  color: var(--color-primary);
+  /* НОВОЕ: Добавляем отступ справа, чтобы кнопка поиска не прилипала к тексту */
+}
+
+.search-input::placeholder {
+  color: var(--color-primary);
+  opacity: 1;
+}
+
+.search-submit-btn,
+.search-clear-btn {
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  flex-shrink: 0;
+  margin-left: 10px;
+}
+
+.search-submit-btn {
+  /* СБРОС: Убираем принудительный порядок, чтобы кнопка шла после поля ввода */
+  order: initial;
+  /* ОТСТУП: Сдвигаем лупу влево от правого края формы на 10px */
+  margin-left: 10px;
+  /* СБРОС: Убираем отступ справа, который был нужен, когда лупа была слева */
+  margin-right: 0;
+
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.search-icon {
+  width: 100%;
+  height: 100%;
+}
+
+.search-clear-btn {
+  order: 2; /* Эта кнопка (крестик) теперь будет ПЕРЕД лупой */
+  font-size: 20px;
+  line-height: 1;
+  color: var(--color-text-inactive);
+  margin-right: -10px;
+}
+
+/* --- 2.2. Контейнер Списка Чатов --- */
+.chat-list-scroll {
+  flex-grow: 1;
+  overflow-y: auto;
+  background: var(--color-background-2);
+  border-radius: 20px;
+  padding: 4px;
+  box-sizing: border-box;
+}
+
+.message-search-results {
+  flex-grow: 1;
+  background: var(--color-background-2);
+  border-radius: 20px;
+  padding: 12px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.message-search-results-header {
+  font-family: var(--font-family-main);
+  font-weight: 600;
+  font-size: 16px;
+  color: var(--color-text-dark);
+}
+
+.message-search-results-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.message-search-results-list::-webkit-scrollbar {
+  width: 6px;
+}
+
+.message-search-results-list::-webkit-scrollbar-thumb {
+  background-color: #acadb2;
+  border-radius: 3px;
+  min-height: 40px;
+}
+
+.message-search-results-list::-webkit-scrollbar-track {
+  background-color: transparent;
+}
+
+.message-search-results-empty {
+  font-family: var(--font-family-main);
+  font-weight: 450;
+  font-size: 14px;
+  color: var(--color-accent-danger);
+}
+
+.message-search-result {
+  background: var(--color-background-1);
+  border-radius: 18px;
+  border: 1px solid rgba(2, 6, 15, 0.08);
+  padding: 6px 4px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 10px;
+  transition: background 0.2s, transform 0.2s;
+}
+
+.message-search-result:hover {
+  background: var(--color-background-hover);
+  transform: translateY(-1px);
+}
+
+.message-search-result-details {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+  min-width: 0;
+}
+
+.message-search-result-label {
+  font-family: var(--font-family-main);
+  font-weight: 450;
+  font-size: 12px;
+  color: var(--color-text-inactive);
+  letter-spacing: 0.01em;
+}
+
+.message-search-result-snippet {
+  font-size: 15px;
+  line-height: 21px;
+  color: var(--color-text-dark);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.chat-list-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+.chat-list-scroll::-webkit-scrollbar-thumb {
+  background-color: #acadb2;
+  border-radius: 3px;
+  min-height: 40px;
+}
+.chat-list-scroll::-webkit-scrollbar-track {
+  background-color: transparent;
+}
+
+/* --- 2.3. Список <ul> и Элементы <li> --- */
+#chatListUl {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+#chatListUl > li {
+  padding: 0;
+}
+
+/* --- 2.4. Хедеры (Результаты поиска / Ваши чаты) --- */
+.search-results-header span,
+#chatListUl > li > span {
+  display: block;
+  font-family: var(--font-family-main);
+  font-weight: 600;
+  font-size: 16px;
+  line-height: 18px;
+  color: var(--color-text-dark);
+  padding: 10px 16px 5px;
+  margin-top: 5px;
+}
+
+/* --- 2.5. Элемент Списка Чатов (chat-list-item-btn) --- */
+.chat-list-item-btn,
+.search-result-item-list button {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  width: 100%;
+  min-height: var(--chat-item-height);
+  padding: 5px 5px;
+  box-sizing: border-box;
+  background: var(--color-background-2);
+  border: none;
+  cursor: pointer;
+  text-align: left;
+  position: relative;
+  border-radius: 16px;
+  transition: background-color 0.2s, transform 0.3s ease;
+}
+
+.chat-list-item-btn:hover,
+.search-result-item-list button:hover {
+  background-color: var(--color-background-hover);
+}
+
+.chat-list-item-btn.active {
+  background: lab(91.06% -4.33 -13.6);
+}
+
+/* --- 2.6. Аватар и Статус (стили из a.txt) --- */
+.chat-list-item-btn img,
+.search-result-item-list img {
+  width: 63px;
+  height: 63px;
+  border-radius: 50%;
+  object-fit: cover;
+  margin-right: 10px;
+  flex-shrink: 0;
+  position: relative;
+}
+
+/* === ИЗМЕНЕНИЕ: Убрана рамка (border) и box-sizing === */
+.online-status-dot {
+  position: absolute;
+  width: 17px;
+  height: 17px;
+
+  /* Ваши точные координаты из Figma/Картинки (Низ-Справа) */
+  left: 50px;
+  top: 55.5px;
+
+  /* "Полностью зеленый" - без рамки */
+  background: var(--color-online); /* #37E342 */
+  border-radius: 50%;
+
+  /* Убираем рамку */
+  border: none;
+
+  z-index: 10; /* Оставляем, чтобы был поверх аватара */
+}
+/* === КОНЕЦ ИЗМЕНЕНИЯ === */
+
+/* --- 2.7. Информация о Чате (chat-info) (стили из a.txt) --- */
+.chat-info,
+.search-user-details {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  min-height: 46px;
+  padding: 0;
+  flex-grow: 1;
+  max-width: calc(100% - 100px);
+  overflow: hidden;
+}
+
+.chat-name,
+.search-user-name {
+  font-family: var(--font-family-main);
+  font-weight: 600;
+  font-size: 20px;
+  line-height: 24px;
+  color: var(--color-text-dark);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  width: 100%;
+}
+
+.last-message,
+.search-user-email {
+  font-family: var(--font-family-main);
+  font-weight: 450;
+  font-size: 16px;
+  line-height: 18px;
+  color: var(--color-text-inactive);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  width: 100%;
+}
+
+.typing-status {
+  color: var(--color-primary) !important;
+  font-weight: 500;
+}
+
+/* === Анимация троеточия и блоков кода от ботов === */
+
+.typing-indicator {
+  opacity: 0.9;
+}
+
+.typing-dots {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 0;
+  min-height: 18px;
+}
+
+.typing-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: var(--color-text-secondary, #666);
+  animation: typing-bounce 1.2s infinite ease-in-out;
+}
+
+.typing-dot:nth-child(1) {
+  animation-delay: -0.24s;
+}
+
+.typing-dot:nth-child(2) {
+  animation-delay: -0.12s;
+}
+
+.typing-dot:nth-child(3) {
+  animation-delay: 0s;
+}
+
+@keyframes typing-bounce {
+  0%, 60%, 100% {
+    transform: translateY(0);
+    opacity: 0.6;
+  }
+  30% {
+    transform: translateY(-6px);
+    opacity: 1;
+  }
+}
+
+.message-code-block {
+  margin-top: 6px;
+  border-radius: 10px;
+  background: #050816;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+
+.message-code-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 10px;
+  background: linear-gradient(90deg, #111827, #020617);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  font-size: 11px;
+  color: #e5e7eb;
+}
+
+.message-code-copy-btn {
+  border: none;
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 11px;
+  cursor: pointer;
+  background: rgba(55, 65, 81, 0.9);
+  color: #e5e7eb;
+  transition: background 0.15s ease, transform 0.1s ease;
+}
+
+.message-code-copy-btn:hover {
+  background: rgba(79, 70, 229, 0.95);
+  transform: translateY(-1px);
+}
+
+.message-code-pre {
+  margin: 0;
+  padding: 10px 12px;
+  overflow-x: auto;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  font-size: 12px;
+  line-height: 1.5;
+  color: #e5e7eb;
+  background: transparent;
+}
+
+/* === Анимация троеточия для ботов === */
+.typing-indicator {
+  opacity: 0.8;
+}
+
+.typing-dots {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 0;
+  min-height: 20px;
+}
+
+.typing-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: var(--color-text-secondary, #666);
+  animation: typing-bounce 1.4s infinite ease-in-out;
+}
+
+.typing-dot:nth-child(1) {
+  animation-delay: -0.32s;
+}
+
+.typing-dot:nth-child(2) {
+  animation-delay: -0.16s;
+}
+
+.typing-dot:nth-child(3) {
+  animation-delay: 0s;
+}
+
+@keyframes typing-bounce {
+  0%, 60%, 100% {
+    transform: translateY(0);
+    opacity: 0.7;
+  }
+  30% {
+    transform: translateY(-10px);
+    opacity: 1;
+  }
+}
+
+/* --- 2.8. Время (chat-timestamp) (стили из a.txt) --- */
+/* === ИЗМЕНЕНО: Добавлен display: flex === */
+.chat-timestamp {
+  font-family: var(--font-family-main);
+  font-weight: 450;
+  font-size: 10px;
+  line-height: 10px;
+  color: var(--color-text-inactive);
+  margin-left: auto;
+  flex-shrink: 0;
+  align-self: flex-start;
+  padding-top: 5px;
+
+  /* === НОВОЕ: Делаем flex-контейнером === */
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* === НОВЫЙ БЛОК: Стили для галочек в списке чатов (ИЗМЕНЕНО) === */
+.chat-list-ticks {
+  height: 20px; /* Запрос пользователя: 20x20 */
+  width: 20px; /* Запрос пользователя: 20x20 */
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.chat-list-ticks img {
+  width: 100%; /* Заполняем контейнер 20x20 */
+  height: 100%;
+  object-fit: contain;
+}
+/* === КОНЕЦ НОВОГО БЛОКА === */
+
+/* --- 2.9. Индикатор Непрочитанных (unread-count) (стили из a.txt) --- */
+.unread-count {
+  /* Auto layout из Figma */
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  /* Размеры из Figma (31x31px) */
+  width: 31px;
+  height: 31px;
+  /* Позиционирование */
+  position: absolute;
+  right: 16px; /* Выравнивание справа */
+  top: 50%;
+  transform: translateY(-50%);
+
+  /* Внешний вид из Figma */
+  background: #346afe; /* --color-primary */
+  border-radius: 15.5px; /* Идеальный круг */
+  z-index: 2;
+
+  /* Шрифт из Figma */
+  font-family: "Manrope", sans-serif;
+  font-style: normal;
+  font-weight: 800; /* Extra Bold */
+  font-size: 13px;
+  line-height: 12px;
+  letter-spacing: -0.03em;
+  color: #ffffff;
+}
+
+/* --- 2.10. Разделитель (divider-line) (стили из a.txt) --- */
+.sidebar-divider .divider-line {
+  height: 1px;
+  width: 100%;
+  background: var(--color-divider);
+  margin: 5px 0;
+}
+.sidebar-divider {
+  width: 100%;
+  padding: 0 16px;
+  box-sizing: border-box;
+}
+
+/* Сообщение "Пользователи не найдены" */
+.no-results-message {
+  font-size: 16px;
+  color: var(--color-text-inactive);
+  text-align: center;
+  padding: 20px 0;
+}
+
+/* ===== РЕЗУЛЬТАТЫ ПОИСКА ПОЛЬЗОВАТЕЛЕЙ ===== */
+#userSearchResultsUl {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+#userSearchResultsUl .search-result-item-list {
+  margin: 4px 6px;
+}
+
+#userSearchResultsUl .start-chat-btn {
+  margin-left: auto;
+  width: 32px;
+  height: 32px;
+  min-height: auto;
+  padding: 0;
+  border-radius: 50%;
+  border: none;
+  background: var(--color-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color 0.2s ease, transform 0.15s ease;
+}
+
+#userSearchResultsUl .start-chat-btn:hover {
+  background: #274fcc;
+  transform: scale(1.05);
+}
+
+#userSearchResultsUl .start-chat-btn svg {
+  width: 14px;
+  height: 14px;
+  stroke: #ffffff;
+  stroke-width: 2;
+}
+
+#userSearchResultsUl .chat-item-content {
+  /* Добавьте или убедитесь, что эти свойства существуют: */
+  display: flex; /* Активируем Flexbox */
+  align-items: center; /* ВЫРАВНИВАЕТ ВСЕ ЭЛЕМЕНТЫ ПО ВЕРТИКАЛЬНОМУ ЦЕНТРУ */
+  flex-grow: 1;
+}
+
+/* Если элемента .chat-item-content нет, примените это к .search-result-item-list или .chat-item: */
+#userSearchResultsUl .search-result-item-list {
+  /* Или #userSearchResultsUl .chat-item */
+  display: flex;
+  align-items: center;
+  flex-grow: 1;
+}
+
+/* ==================================== */
+/* 3. ОКНО ЧАТА (ПУСТОЕ СОСТОЯНИЕ)     */
+/* ==================================== */
+
+.chat-empty {
+  flex-grow: 1;
+  height: vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: var(--color-background-1);
+  border-radius: 18px;
+  padding: 20px;
+  box-sizing: border-box;
+  margin: 8px 17px 8px 0;
+  transition: width 0.3s ease, margin-right 0.3s ease;
+}
+
+/* Когда профиль открыт, пустой чат уменьшается */
+.app.profile-open .chat-empty {
+  margin-right: 10px;
+  max-width: calc(100% - 627px - 17px - 10px);
+}
+
+/* Когда профиль открыт, каждый элемент списка чатов уменьшается до 438px × 85px */
+.app.profile-open .chat-list-item-btn {
+  width: 438px;
+  min-height: 85px;
+  height: 85px;
+  transition: width 0.3s ease, height 0.3s ease, min-height 0.3s ease;
+}
+
+.chat-empty.hidden {
+  display: none;
+}
+
+.chat-empty__content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 26px;
+  width: 100%;
+  max-width: 537px;
+}
+
+.chat-empty__illustration {
+  width: 100%;
+  max-width: 481.35px;
+}
+
+.chat-empty__illustration img {
+  width: 100%;
+  height: auto;
+}
+
+.chat-empty__title {
+  width: 100%;
+  font-family: var(--font-family-main);
+  font-weight: 400;
+  font-size: 64px;
+  line-height: 60px;
+  text-align: center;
+  letter-spacing: -0.03em;
+  color: var(--color-primary);
+  margin: 0;
+}
+
+.chat-empty__button {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 16px 0;
+  gap: 8px;
+  width: 100%;
+  height: 64px;
+  background: var(--color-primary);
+  border-radius: 16px;
+  border: none;
+  cursor: pointer;
+  transition: opacity 0.2s;
+}
+
+.chat-empty__button:hover {
+  opacity: 0.85;
+}
+
+.chat-empty__button span {
+  font-family: var(--font-family-main);
+  font-weight: 600;
+  font-size: 24px;
+  line-height: 32px;
+  letter-spacing: -0.03em;
+  color: var(--color-text-active);
+}
+
+/* ==================================== */
+/* 4. ОКНО АКТИВНОГО ЧАТА (CHAT WINDOW) */
+/* ==================================== */
+
+.chat-window {
+  flex-grow: 1;
+  display: flex;
+  flex-direction: column;
+  height: auto;
+  background: var(--color-background-1);
+  border-radius: 20px;
+  margin: 8px 17px 8px 0;
+  overflow: hidden;
+
+  /* === ИЗМЕНЕНИЕ: Добавлено для позиционирования оверлея === */
+  position: relative;
+  transition: width 0.3s ease, margin-right 0.3s ease;
+}
+
+/* Когда профиль открыт, чат уменьшается больше, чтобы освободить место для списков */
+.app.profile-open .chat-window {
+  margin-right: 10px;
+  max-width: calc(100% - 627px - 438px - 17px - 10px - 10px); /* Учитываем ширину профиля и уменьшенного списка чатов */
+}
+
+/* --- 4.1. Хедер Чата (Frame 75) --- */
+.chat-header {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  height: var(--header-height);
+  padding: 14px 16px;
+  box-sizing: border-box;
+  background: var(--color-background-2); /* #EFEFF1 */
+  border-radius: 18px 18px 0px 0px;
+  flex-shrink: 0;
+  position: relative;
+  z-index: 10;
+  pointer-events: auto; /* Включаем клики для кнопок и аватара */
+}
+
+/* Левая часть хедера (Frame 92) */
+.chat-header-left {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  padding: 0px;
+  gap: 16px;
+  flex: 1;
+  cursor: default;
+  user-select: none;
+  transition: opacity 0.2s;
+  pointer-events: auto; /* Включаем клики для аватара */
+}
+
+.chat-header-left:hover {
+  opacity: 0.8;
+}
+
+/* Аватар в хедере (Group 6) - точно как в Figma */
+.chat-header .avatar-container {
+  margin: 0;
+  width: 46px;
+  height: 46px;
+  min-width: 46px;
+  min-height: 46px;
+  cursor: pointer;
+  border-radius: 50%; /* Полностью круглый как в Figma */
+  overflow: hidden;
+  flex-shrink: 0;
+  background: var(--color-background-2);
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: opacity 0.2s;
+}
+
+.chat-header .avatar-container:hover {
+  opacity: 0.8;
+}
+
+
+.chat-header .avatar-container img {
+  width: 100%;
+  height: 100%;
+  min-width: 46px;
+  min-height: 46px;
+  border-radius: 50%; /* Полностью круглый */
+  object-fit: cover;
+  object-position: center center;
+  display: block;
+  margin: 0;
+  padding: 0;
+}
+
+/* Блок с именем и статусом (Frame 90) */
+.chat-info-header {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
+  pointer-events: none; /* Отключаем клики на блок */
+  cursor: default;
+}
+
+.chat-info-header h2 {
+  font-family: var(--font-family-main);
+  font-weight: 600;
+  font-size: 22px;
+  line-height: 24px;
+  letter-spacing: -0.03em;
+  color: var(--color-text-dark);
+  margin: 0;
+  padding: 0;
+  cursor: default;
+  pointer-events: none;
+}
+
+.chat-status-header {
+  font-family: var(--font-family-main);
+  font-weight: 400;
+  font-size: 14px;
+  line-height: 16px;
+  letter-spacing: -0.01em;
+  color: var(--color-primary);
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+/* Правая часть хедера (Frame 97) */
+.chat-menu-container {
+  margin-left: auto;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  padding: 0px;
+  gap: 24px; /* Исправлено: более стандартный отступ между кнопками */
+  position: relative;
+  z-index: 10;
+  pointer-events: none; /* Отключаем клики на контейнер */
+}
+
+/* Общий стиль для кнопок-иконок в хедере */
+.chat-header-btn {
+  background: transparent;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  width: 35px;
+  height: 35px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  z-index: 20;
+  pointer-events: auto;
+}
+
+.chat-header-btn.back-btn {
+  width: 24px;
+  height: 24px;
+  display: flex; /* <-- ИЗМЕНИТЬ ЗДЕСЬ (было display: none) */
+  pointer-events: auto; /* Кнопка должна быть кликабельной */
+  z-index: 11; /* Выше чем левая часть */
+  position: relative;
+}
+
+.chat-header-btn img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/* Стили для выпадающего меню */
+.chat-menu-dropdown {
+  position: absolute;
+  top: 100%;
+  right: 16px;
+  background: var(--color-background-1);
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  z-index: 100;
+  overflow: hidden;
+  margin-top: 10px;
+  width: 180px;
+}
+.chat-menu-item {
+  display: block;
+  width: 100%;
+  padding: 12px 16px;
+  border: none;
+  background: none;
+  text-align: left;
+  font-size: 14px;
+  cursor: pointer;
+}
+.chat-menu-item:hover {
+  background: var(--color-background-hover);
+}
+#blockUserBtn {
+  color: var(--color-delete-bg);
+}
+
+/* === Поиск внутри чата (по макету Figma) === */
+.chat-search-wrapper {
+  position: absolute;
+  right: 120px;
+  top: 9px;
+  width: 386px;
+  height: 56px;
+  pointer-events: auto;
+  z-index: 15;
+}
+
+.chat-search-bar {
+  --chat-search-accent: var(--color-primary);
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  height: 100%;
+  padding: 11px 13px;
+  background: var(--color-search-pill-bg);
+  border-radius: 20px;
+  box-sizing: border-box;
+}
+
+.chat-search-bar[data-state="empty"] {
+  background: var(--color-search-pill-empty);
+  --chat-search-accent: var(--color-accent-danger);
+}
+
+.chat-search-icon-btn {
+  border: none;
+  background: transparent;
+  padding: 0;
+  cursor: default;
+  width: 35px;
+  height: 35px;
+  flex-shrink: 0;
+}
+
+.chat-search-icon-btn:focus-visible {
+  outline: none;
+}
+
+.chat-search-icon-surface {
+  width: 24px;
+  height: 24px;
+  border-radius: 0;
+  border: none;
+  background: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.chat-search-icon-surface img {
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+}
+
+.chat-search-body {
+  flex: 1;
+  min-height: 34px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.chat-search-input {
+  flex: 1;
+  border: none;
+  background: transparent;
+  outline: none;
+  color: var(--color-text-dark);
+  font-family: "Suisse Intl", sans-serif;
+  font-weight: 450;
+  font-size: 18px;
+  line-height: 20px;
+  letter-spacing: -0.03em;
+  min-width: 0;
+  padding: 0;
+  text-align: left;
+}
+
+.chat-search-input::placeholder {
+  color: #b8b8b8;
+  text-align: left;
+}
+
+.chat-search-display {
+  order: 0;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+  pointer-events: none;
+  flex-shrink: 0;
+  min-width: 0;
+  justify-content: flex-start;
+}
+
+.chat-search-input {
+  order: 1;
+}
+
+.chat-search-count {
+  transition: opacity 0.2s ease;
+}
+
+.chat-search-count {
+  font-family: "Suisse Intl", sans-serif;
+  font-weight: 450;
+  font-size: 14px;
+  line-height: 16px;
+  letter-spacing: -0.03em;
+  color: #b8b8b8;
+  opacity: 0;
+}
+
+.chat-search-bar[data-state="results"] .chat-search-count {
+  opacity: 1;
+}
+
+.chat-search-bar:not([data-state="results"]) .chat-search-count {
+  display: none;
+}
+
+.chat-search-empty-label {
+  font-family: "Suisse Intl", sans-serif;
+  font-weight: 450;
+  font-size: 14px;
+  line-height: 16px;
+  letter-spacing: -0.03em;
+  color: var(--color-accent-danger);
+  display: none;
+  white-space: nowrap;
+}
+
+.chat-search-bar[data-state="empty"] .chat-search-empty-label {
+  display: block;
+  text-align: center;
+}
+
+.chat-search-bar[data-state="empty"] .chat-search-display {
+  flex: 1;
+  justify-content: center;
+}
+
+.chat-search-clear-btn {
+  border: none;
+  background: transparent;
+  padding: 0;
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.chat-search-clear-surface {
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.chat-search-clear-surface img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.chat-search-clear-btn:hover {
+  opacity: 0.7;
+}
+
+.message.search-match {
+  outline: 1px solid rgba(52, 106, 254, 0.35);
+}
+
+.message.search-match-current {
+  outline: 2px solid #346afe;
+}
+
+/* --- 4.2. Закрепленное сообщение --- */
+.pinned-message-container {
+  background: var(--color-background-1);
+  border-bottom: 1px solid var(--color-divider);
+  padding: 8px 16px;
+  flex-shrink: 0;
+}
+
+.pinned-message-content {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+  padding: 8px;
+  border-radius: 8px;
+  transition: background-color 0.2s;
+}
+
+.pinned-message-content:hover {
+  background: var(--color-background-hover);
+}
+
+.pinned-message-icon {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pinned-message-icon svg {
+  width: 100%;
+  height: 100%;
+}
+
+.pinned-message-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.pinned-message-sender {
+  font-family: var(--font-family-main);
+  font-weight: 600;
+  font-size: 12px;
+  line-height: 14px;
+  color: var(--color-primary);
+}
+
+.pinned-message-text {
+  font-family: var(--font-family-main);
+  font-weight: 450;
+  font-size: 14px;
+  line-height: 18px;
+  color: var(--color-text-dark);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pinned-message-close {
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+  transition: background-color 0.2s;
+}
+
+.pinned-message-close:hover {
+  background: var(--color-background-hover);
+}
+
+.pinned-message-close svg {
+  width: 16px;
+  height: 16px;
+}
+
+/* --- 4.3. Область Сообщений (Frame 133) --- */
+.messages-area {
+  flex-grow: 1;
+  padding: 20px 40px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.chat-messages {
+  flex-grow: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 20px 25px;
+  background-color: var(--color-background-2);
+  border-top: 1px solid var(--color-divider);
+  min-height: 0;
+}
+
+/* --- 4.3. Ввод Сообщений (Frame 129 -> Button) --- */
+.chat-input-container {
+  flex-shrink: 0;
+  padding: 10px 16px;
+  background: var(--color-background-2);
+  border-top: 1px solid var(--color-divider);
+  border-radius: 0 0 18px 18px;
+  /* === ДОБАВЛЕНО: Для позиционирования меню === */
+  position: relative;
+}
+
+.chat-input-form {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  height: 60px;
+  padding: 8px 16px;
+  gap: 8px;
+  background: var(--color-background-message);
+  border-radius: 20px;
+  box-shadow: 0px 6px 27.2px rgba(0, 0, 0, 0.07);
+  width: 100%; /* Исправлено: полная ширина вместо 97% */
+  box-sizing: border-box; /* Добавлено для правильного расчета ширины */
+}
+
+/* Общие стили для кнопок-иконок (smiley, mic, paperclip) */
+.input-icon-btn {
+  width: 35px;
+  height: 35px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.input-icon-btn img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.chat-input-field {
+  flex-grow: 1;
+  border: none;
+  outline: none;
+  padding: 20px 0;
+  background: transparent;
+  font-family: var(--font-family-main);
+  font-size: 18px;
+  line-height: 20px;
+  letter-spacing: -0.03em;
+  color: var(--color-text-dark);
+  font-weight: 450;
+  text-align: left;
+}
+
+.chat-input-field::placeholder {
+  color: var(--color-text-inactive);
+}
+
+/* ==================================== */
+/* 11. ГОЛОСОВОЕ СООБЩЕНИЕ (НОВЫЙ ДИЗАЙН) */
+/* ==================================== */
+
+.voice-recording-button {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  height: 85px;
+  width: 100%;
+  box-sizing: border-box;
+  background: #F8F8F8;
+  border-radius: 20px;
+  box-shadow: 0px 6px 27.2px rgba(0, 0, 0, 0.07);
+  position: relative;
+  margin-top: 10px;
+}
+
+.voice-recording-rectangle {
+  flex: 1;
+  height: 49px;
+  background: #346AFE;
+  border-radius: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 16px;
+  position: relative;
+  overflow: hidden;
+  max-width: calc(100% - 95px);
+  margin-right: 95px;
+  min-width: 0;
+  gap: 10px;
+}
+
+.voice-waveform-recording {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 3px;
+  height: 26px;
+  flex: 1;
+  position: relative;
+  z-index: 2;
+}
+
+.voice-recording-circle {
+  width: 70px;
+  height: 70px;
+  background: #D9E1F9;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  overflow: hidden;
+}
+
+.voice-recording-circle svg {
+  width: 48px;
+  height: 48px;
+}
+
+.voice-timer {
+  font-family: "Suisse Intl", sans-serif;
+  font-weight: 500;
+  font-size: 14px;
+  line-height: 16px;
+  color: #FFFFFF;
+  white-space: nowrap;
+  position: relative;
+  z-index: 2;
+  flex-shrink: 0;
+}
+
+.voice-recording-button.cancelling .voice-recording-rectangle {
+  background: #dc1010;
+}
+
+.voice-recording-button.cancelling .voice-recording-circle svg path {
+  stroke: #dc1010;
+}
+
+/* ==================================== */
+/* 12. ГОЛОСОВОЕ СООБЩЕНИЕ В ЧАТЕ       */
+/* ==================================== */
+
+.audio-bar {
+  flex: 1;
+  height: auto;
+  min-height: 55px;
+  background: #F8F8F8;
+  border-radius: 20px 20px 5px 20px;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 16px;
+  gap: 8px;
+  position: relative;
+  min-width: 0;
+  box-shadow: 0px 6px 27.2px rgba(0, 0, 0, 0.07);
+  max-width: 100%;
+  margin-right: 0;
+}
+
+.audio-waveform-container {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-end;
+  gap: 1px;
+  flex: 1;
+  min-width: 0;
+  max-width: calc(100% - 80px); /* Ограничиваем ширину, чтобы не выходить за белый бар справа */
+  overflow: hidden; /* Предотвращаем выход за границы */
+  position: relative; /* Для правильного позиционирования внутри audio-bar */
+}
+
+.audio-waveform {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-end;
+  justify-content: flex-start;
+  gap: 5px;
+  width: 100%;
+  max-width: 100%;
+  height: 26px;
+  min-height: 26px;
+  flex-shrink: 0;
+  cursor: pointer; /* Показываем, что на waveform можно кликать */
+}
+
+.audio-wave-bar {
+  width: 2px;
+  height: 5px;
+  background: rgba(52, 106, 254, 0.11);
+  border-radius: 2.5px;
+  transition: background 0.2s ease;
+  opacity: 1;
+  align-self: flex-end;
+  flex-shrink: 0;
+}
+
+.audio-wave-bar.played {
+  background: #346AFE;
+}
+
+.audio-progress-bar {
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 100%;
+  background: rgba(255, 255, 255, 0.3);
+  width: 0%;
+  transition: width 0.1s linear;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.audio-time-display {
+  font-family: "Suisse Intl", sans-serif;
+  font-weight: 400;
+  font-size: 14px;
+  line-height: 1.1428571428571428em;
+  color: #ACADB2;
+  white-space: nowrap;
+  margin-bottom: 0;
+  min-width: 50px;
+}
+
+.audio-play-button {
+  width: 54.33px;
+  height: 55.18px;
+  background: url("/images/blue.svg") no-repeat center;
+  background-size: contain;
+  border: none;
+  border-radius: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  position: relative;
+  cursor: pointer;
+  z-index: 2;
+  align-self: center;
+}
+
+.audio-play-button img {
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+  position: absolute;
+}
+
+.audio-play-icon,
+.audio-pause-icon {
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+  filter: brightness(0) invert(1); /* Делаем иконки белыми для видимости на синем фоне */
+}
+
+.audio-time-container {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-end;
+  gap: 8px;
+  height: 28px;
+  position: relative;
+  z-index: 2;
+  align-self: flex-start;
+  margin-left: 0;
+}
+
+/* Белый бар внизу с мета-данными (время отправки и галочки) */
+.audio-meta-bar {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  background: #FFFFFF;
+  padding: 4px 8px;
+  border-radius: 0 0 5px 0;
+  z-index: 3;
+  height: 28px;
+  box-sizing: border-box;
+}
+
+.audio-sent-time {
+  font-family: "Suisse Intl", sans-serif;
+  font-weight: 450;
+  font-size: 11px;
+  line-height: 16px;
+  color: #ACADB2;
+  white-space: nowrap;
+}
+
+.audio-ticks {
+  display: flex;
+  align-items: center;
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+}
+
+.audio-ticks img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.audio-mic-circle {
+  width: 54.33px;
+  height: 55.18px;
+  background: transparent;
+  border-radius: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  position: relative;
+  padding: 16.13px 0;
+}
+
+.audio-mic-circle img {
+  width: 14.52px;
+  height: 18.67px;
+  object-fit: contain;
+}
+
+.chat-input-field:not(:placeholder-shown) {
+  text-align: left;
+}
+
+/* Кнопка отправки (Frame 134) */
+/* === ИЗМЕНЕНО: Стили кнопки отправки, убран синий фон === */
+.send-button {
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s; /* Оставляем transition */
+}
+
+.send-button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* === ИЗМЕНЕНО: Убран фильтр, чтобы иконка была в оригинальном цвете === */
+.send-button img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  /* filter: brightness(0) invert(1); (УБРАНО) */
+}
+
+.send-button.hidden,
+.attachment-icon.hidden {
+  display: none;
+}
+
+/* === НОВЫЙ СТИЛЬ: Скрывает скрепку, когда в поле ввода есть текст === */
+.chat-input-field:not(:placeholder-shown) ~ #attachmentIcon {
+  display: none;
+}
+
+/* ==================================== */
+/* 5. СТИЛИ СООБЩЕНИЙ (Frame 128, 129)  */
+/* ==================================== */
+
+/* --- 5.1. Разделитель даты ("Вт, 23 октября") (Frame 132) --- */
+.date-separator {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 10px 0;
+  margin: 10px 0;
+}
+
+.date-separator span {
+  background: #f7f7f7;
+  color: #b8b8b8;
+  font-family: var(--font-family-main);
+  font-weight: 450;
+  font-size: 14px;
+  line-height: 16px;
+  padding: 8px 16px;
+  border-radius: 20px;
+}
+
+/* --- 5.2. Ряд сообщения (контейнер) --- */
+.message-row {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  gap: 8px;
+  margin-bottom: 2px;
+}
+
+.message-row.outgoing {
+  align-items: flex-end;
+}
+
+.message-row.incoming {
+  align-items: flex-start;
+}
+
+/* --- 5.3. Сам "пузырь" сообщения --- */
+.message {
+  background: var(--color-background-message);
+  box-shadow: 0px 6px 27.2px rgba(0, 0, 0, 0.07);
+  padding: 8px 16px;
+  max-width: 70%;
+  word-wrap: break-word;
+  opacity: 0;
+  transform: translateY(10px);
+  animation: message-appear 0.3s forwards;
+  display: flex;
+  flex-direction: row;
+  align-items: flex-end;
+  gap: 8px;
+  transition: background-color 0.2s;
+  position: relative; /* Для z-index */
+}
+
+@keyframes message-appear {
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.message.outgoing {
+  border-radius: 20px 20px 5px 20px;
+}
+
+.message.incoming {
+  border-radius: 20px 20px 20px 5px;
+}
+
+.message.has-link.outgoing {
+  border-radius: 20px 20px 0 20px;
+}
+
+.message.has-link.incoming {
+  border-radius: 20px 20px 0 5px;
+}
+
+/* Сообщения с аудио не должны иметь padding, так как audio-bar уже имеет свой */
+.message.has-audio {
+  padding: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.message.has-audio .audio-bar {
+  width: 100%;
+}
+
+/* === НОВЫЙ КЛАСС: Для выделения сообщения при правом клике === */
+.message.selected {
+  background-color: var(--color-background-selected);
+  z-index: 1000; /* Поверх оверлея */
+}
+
+/* --- 5.4. Контент сообщения --- */
+.message-content {
+  font-family: var(--font-family-main);
+  font-weight: 450;
+  font-size: 18px; /* Исправлено: более стандартный размер для сообщений */
+  line-height: 24px; /* Исправлено: пропорциональный line-height */
+  color: var(--color-text-dark);
+  word-break: break-word; /* Исправлено: break-word для лучшего переноса */
+  white-space: pre-wrap;
+  flex-grow: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.message-content p {
+  margin: 0;
+  padding: 0;
+}
+
+/* Стили для ссылок в сообщениях чата */
+.message-link-wrapper {
+  margin-top: 8px;
+  margin-left: -16px;
+  margin-right: -16px;
+  margin-bottom: -8px;
+  background: #ffffff;
+  width: calc(100% + 32px);
+  align-self: stretch;
+  flex: 1 1 auto;
+  position: relative;
+  z-index: 1;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 0;
+  border-radius: 0 0 12px 12px;
+  min-height: 0;
+}
+
+.message-link-container {
+  display: flex;
+  flex-direction: column;
+  max-width: 400px;
+  width: 100%;
+  border-radius: 12px;
+  overflow: hidden;
+  background: transparent;
+  margin: 12px auto;
+  flex-shrink: 0;
+}
+
+.message-link-preview {
+  width: 100%;
+  height: 200px;
+  overflow: hidden;
+  background: var(--color-background-2);
+}
+
+.message-link-preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.message-link-info {
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+  align-items: flex-start;
+}
+
+.message-link-title {
+  font-family: var(--font-family-main);
+  font-weight: 600;
+  font-size: 14px;
+  color: var(--color-text-dark);
+  line-height: 1.2;
+  text-align: left;
+  align-self: flex-start;
+}
+
+.message-link-url {
+  font-family: var(--font-family-main);
+  font-weight: 400;
+  font-size: 13px;
+  color: var(--color-primary); /* Синий цвет ссылки */
+  text-decoration: none;
+  word-break: break-all;
+  line-height: 1.3;
+  text-align: left;
+  align-self: flex-start;
+}
+
+.message-link-url:hover {
+  text-decoration: underline;
+}
+
+.message-content.emoji-only {
+  font-size: 73px;
+  line-height: 97px;
+}
+
+/* --- 5.5. Мета-данные (Время и Галочки) (Frame 127) --- */
+.message-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  align-self: flex-end;
+  flex-shrink: 0;
+}
+
+.message-timestamp {
+  font-family: var(--font-family-main);
+  font-weight: 450;
+  font-size: 11px;
+  line-height: 16px;
+  color: var(--color-text-inactive);
+  flex-shrink: 0;
+}
+
+/* === ИЗМЕНЕНО: Стили для галочек (SVG) (ИЗМЕНЕНО) === */
+.message-ticks {
+  display: flex;
+  align-items: center;
+  width: 20px; /* Запрос пользователя: 20x20 */
+  height: 20px; /* Запрос пользователя: 20x20 */
+  flex-shrink: 0;
+}
+
+.message-ticks img {
+  width: 100%; /* Заполняем контейнер 20x20 */
+  height: 100%;
+  object-fit: contain;
+}
+
+/* --- 5.6. Вложения --- */
+.message-image-container {
+  margin-top: 8px;
+  margin-left: -16px;
+  margin-right: -16px;
+  margin-bottom: -8px;
+  background: #ffffff;
+  width: calc(100% + 32px);
+  align-self: stretch;
+  flex: 1 1 auto;
+  position: relative;
+  z-index: 1;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 0;
+  border-radius: 0 0 12px 12px;
+  min-height: 0;
+}
+
+.message-image {
+  max-width: 400px;
+  width: 100%;
+  border-radius: 10px;
+  margin: 0;
+  display: block;
+}
+
+.message-video-container {
+  margin-top: 8px;
+  margin-left: -16px;
+  margin-right: -16px;
+  margin-bottom: -8px;
+  background: #ffffff;
+  width: calc(100% + 32px);
+  align-self: stretch;
+  flex: 1 1 auto;
+  position: relative;
+  z-index: 1;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 0;
+  border-radius: 0 0 12px 12px;
+  min-height: 0;
+}
+
+.message-video {
+  max-width: 400px;
+  width: 100%;
+  border-radius: 10px;
+  margin: 0;
+  display: block;
+}
+
+.loading-spinner,
+.error-message {
+  text-align: center;
+  padding: 40px;
+  font-size: 16px;
+  color: var(--color-text-inactive);
+  background: rgba(255, 255, 255, 0.5);
+  border-radius: 20px;
+  width: fit-content;
+  margin: 0 auto;
+}
+
+/* ==================================== */
+/* 6. АДАПТИВНОСТЬ (МОБ. ВЕРСИЯ)        */
+/* ==================================== */
+
+@media (max-width: 900px) {
+  .app {
+    flex-direction: column;
+  }
+
+  .sidebar {
+    display: none;
+  }
+
+  .chat-list {
+    width: 100%;
+    height: 100vh;
+    padding: 8px;
+    margin: 0;
+    display: flex;
+  }
+
+  .chat-list.view-hidden {
+    display: none;
+  }
+
+  .chat-window,
+  .chat-empty {
+    width: 100%;
+    height: 100vh;
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: none;
+    margin: 0;
+    border-radius: 0;
+  }
+
+  .chat-header {
+    border-radius: 0;
+    padding: 12px 12px;
+    height: auto;
+    min-height: 60px;
+  }
+
+  .chat-header-left {
+    gap: 12px;
+    flex: 1;
+    min-width: 0;
+  }
+
+  .chat-header .avatar-container {
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+  }
+
+  .chat-info-header h2 {
+    font-size: 18px;
+    line-height: 20px;
+  }
+
+  .chat-status-header {
+    font-size: 12px;
+    line-height: 14px;
+  }
+
+  .chat-menu-container {
+    gap: 20px;
+    flex-shrink: 0;
+  }
+
+  .chat-header-btn {
+    width: 32px;
+    height: 32px;
+    min-width: 32px;
+  }
+
+  .chat-header-btn.back-btn {
+    width: 24px;
+    height: 24px;
+    min-width: 24px;
+  }
+
+  .chat-input-container {
+    border-radius: 0;
+    padding: 8px 12px;
+  }
+
+  .chat-input-form {
+    padding: 8px 12px;
+    gap: 8px;
+  }
+
+  .input-icon-btn {
+    width: 36px;
+    height: 36px;
+    min-width: 36px;
+    flex-shrink: 0;
+  }
+
+  .chat-input-field {
+    font-size: 16px; /* Предотвращает зум на iOS */
+    padding: 8px 12px;
+  }
+
+  .send-button {
+    width: 36px;
+    height: 36px;
+    min-width: 36px;
+  }
+
+  .attachment-menu {
+    width: 200px;
+    bottom: 80px;
+    right: 12px;
+    padding: 6px 12px;
+  }
+
+  .attachment-menu-item {
+    padding: 10px 8px;
+    gap: 8px;
+  }
+
+  .attachment-menu-item span {
+    font-size: 14px;
+  }
+
+  .attachment-menu-item img {
+    width: 20px;
+    height: 20px;
+  }
+
+  .chat-empty {
+    border-radius: 0;
+    padding: 20px 16px;
+  }
+
+  .chat-empty__title {
+    font-size: 48px;
+    line-height: 52px;
+  }
+
+  .chat-empty__button {
+    height: 56px;
+    padding: 14px 0;
+  }
+
+  .chat-empty__button span {
+    font-size: 20px;
+  }
+
+  .search-form {
+    height: 44px;
+    padding: 12px 14px;
+  }
+
+  .search-input {
+    font-size: 16px; /* Предотвращает зум на iOS */
+  }
+
+  .search-submit-btn,
+  .search-clear-btn {
+    width: 22px;
+    height: 22px;
+  }
+
+  .emoji-picker {
+    width: 100%;
+    max-height: 300px;
+    bottom: 70px;
+    left: 0;
+    right: 0;
+    border-radius: 20px 20px 0 0;
+  }
+
+  .emoji-categories {
+    padding: 8px 12px;
+    gap: 8px;
+  }
+
+  .emoji-category-btn {
+    width: 36px;
+    height: 36px;
+    font-size: 20px;
+  }
+
+  .emoji-container {
+    padding: 8px 12px;
+    gap: 6px;
+    max-height: 220px;
+  }
+
+  .emoji-btn {
+    width: 40px;
+    height: 40px;
+    font-size: 24px;
+  }
+
+  .reply-preview {
+    padding: 8px 12px;
+    margin-bottom: 8px;
+  }
+
+  .reply-preview-content {
+    padding: 8px 12px;
+  }
+
+  .reply-preview-info {
+    font-size: 13px;
+  }
+
+  .voice-recording-overlay {
+    padding: 20px;
+  }
+
+  .voice-recording-content {
+    gap: 16px;
+  }
+
+  .voice-timer {
+    font-size: 18px;
+  }
+
+  .voice-waveform {
+    width: 100%;
+    max-width: 300px;
+  }
+
+  .chat-window.view-active,
+  .chat-empty.view-active {
+    display: flex;
+  }
+}
+/* ==================================== */
+/* 7. КАСТОМНЫЙ ФОН (ПО ЗАПРОСУ ПОЛЬЗОВАТЕЛЯ) */
+/* ==================================== */
+
+/* --- 1. Общий фон для всего окна чата --- */
+.chat-window {
+  background-image: url("/images/tg-pattern.png");
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+  background-color: transparent !important;
+}
+
+/* --- 2. Хедер (согласно спецификации) --- */
+/* (Стили .chat-header по умолчанию) */
+
+/* --- 3. Зона сообщений и ВНЕШНИЙ контейнер ввода остаются прозрачными --- */
+.chat-messages,
+.chat-input-container {
+  background-color: transparent !important;
+  border-top: none !important;
+}
+
+/* --- 4. Оформляем саму ФОРМУ ввода ("Написать соо") --- */
+.chat-input-form {
+  background-color: rgba(255, 255, 255, 0.9) !important;
+  box-shadow: 0px 6px 27.2px rgba(0, 0, 0, 0.07);
+}
+
+/* ==================================== */
+/* 8. ATTACHMENT MENU (ОБНОВЛЕНО)       */
+/* ==================================== */
+
+.attachment-menu {
+  /* Auto layout из Figma */
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 8px 16px;
+  gap: 8px;
+  isolation: isolate;
+
+  /* Позиционирование из Figma, адаптированное */
+  position: absolute;
+  width: 240px;
+  /* height: 160px; (Высота авто) */
+
+  /* === ИЗМЕНЕНО: Позиционируем относительно .chat-input-container === */
+  bottom: 90px; /* 80px (высота инпута) + 10px (отступ) */
+  right: 16px; /* Совпадает с отступом контейнера */
+
+  /* Внешний вид из Figma */
+  background: #f8f8f8;
+  box-shadow: 0px 6px 27.2px rgba(0, 0, 0, 0.07);
+  border-radius: 20px;
+  z-index: 20; /* Выше чем .chat-header */
+
+  box-sizing: border-box;
+}
+
+.attachment-menu-item {
+  /* Auto layout (Frame 98) */
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px; /* Добавил паддинг для ховера */
+  gap: 10px;
+  width: 100%; /* Адаптация (было 208px) */
+  box-sizing: border-box;
+
+  /* Стили кнопки */
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  border-radius: 8px; /* Для ховера */
+  transition: background-color 0.2s;
+}
+
+/* Стиль для ховера (как на "Файл" в твоем скриншоте) */
+.attachment-menu-item:hover {
+  background: #efeff1; /* Rectangle 428 */
+}
+
+.attachment-menu-item span {
+  /* Текст (Фото или видео) */
+  font-family: "Suisse Intl", sans-serif;
+  font-style: normal;
+  font-weight: 400;
+  font-size: 16px;
+  line-height: 20px;
+  text-align: left; /* Изменено с center */
+  letter-spacing: -0.03em;
+  color: #02060f;
+  flex-grow: 1; /* Чтобы занимал место */
+}
+
+.attachment-menu-item img {
+  /* Иконка (image-03) */
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0; /* Не сжиматься */
+}
+
+/* ... [Все ваши существующие стили с 0 по 8] ... */
+
+/* ==================================== */
+/* 9. CUSTOM CONTEXT MENU (ОБНОВЛЕН)    */
+/* ==================================== */
+
+/* --- 9.1. Оверлей (Фон) --- */
+/* === ИЗМЕНЕНИЕ: С position:fixed на position:absolute === */
+.context-menu-overlay {
+  position: absolute; /* Был fixed */
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(185, 185, 185, 0.64);
+  backdrop-filter: blur(25.5px);
+  z-index: 999;
+  border-radius: 20px; /* Добавлено, чтобы соответствовать .chat-window */
+}
+
+/* --- 9.2. Контейнер меню --- */
+/* Стили из figma */
+.custom-context-menu {
+  display: flex;
+  flex-direction: column;
+  padding: 8px 0; /* Убрал боковые, т.к. они у кнопок */
+  gap: 8px; /* Gap из Figma */
+  isolation: isolate;
+
+  position: absolute; /* Позиция задается через JS */
+  width: 270px; /* Ширина из Figma */
+
+  background: #f8f8f8;
+  border-radius: 20px;
+  z-index: 1000; /* Выше оверлея */
+  overflow: hidden;
+  box-sizing: border-box;
+  box-shadow: 0px 6px 27.2px rgba(0, 0, 0, 0.07);
+}
+
+.custom-context-menu ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* --- 9.3. Элементы меню --- */
+.context-menu-item {
+  /* Этот li нужен, чтобы :hover правильно работал с padding */
+  padding: 0 8px;
+}
+
+.context-menu-item button {
+  /* Auto layout (Frame 117) */
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 16px; /* Внутренние отступы */
+  gap: 8px;
+  width: 100%;
+  box-sizing: border-box;
+
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  border-radius: 12px; /* Скругление для ховера */
+  transition: background-color 0.2s;
+}
+
+/* Эффект ховера (Rectangle 428) */
+.context-menu-item:hover button {
+  background: #efeff1;
+}
+
+.context-menu-item span {
+  font-family: "Suisse Intl";
+  font-style: normal;
+  font-weight: 450;
+  font-size: 16px;
+  line-height: 24px;
+  color: #02060f;
+}
+
+/* --- 9.4. Иконки SVG (ЗАМЕНА EMOJI) --- */
+.context-menu-item .context-menu-icon {
+  flex-shrink: 0;
+  background-size: contain;
+  background-position: center;
+  background-repeat: no-repeat;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* === ИКОНКИ SVG === */
+#icon-reply {
+  background-image: url(/images/icons/reply.svg);
+  width: 20px;
+  height: 16px;
+}
+#icon-copy {
+  background-image: url(/images/icons/copy.svg);
+  width: 24px;
+  height: 24px;
+}
+#icon-edit {
+  background-image: url(/images/icons/edit.svg);
+  width: 18px;
+  height: 18px;
+}
+#icon-pin {
+  background-image: url(/images/icons/pin.svg);
+  width: 14px;
+  height: 19px;
+}
+#icon-forward {
+  background-image: url(/images/icons/forward.svg);
+  width: 24px;
+  height: 24px;
+}
+#icon-delete {
+  background-image: url(/images/icons/delete.svg);
+  width: 18px;
+  height: 20px;
+}
+#icon-select {
+  background-image: url(/images/icons/select.svg);
+  width: 20px;
+  height: 20px;
+}
+
+/* --- 9.5. Особые элементы (Удалить) --- */
+/* (color: #E46261) */
+.context-menu-item.delete button span {
+  color: #e46261;
+}
+/* Иконка удаления уже содержит красный цвет в SVG */
+
+/* --- 9.6. Разделитель (УДАЛЕН) --- */
+.context-menu-divider {
+  display: none; /* Скрываем разделители */
+}
+/* ... (в конце файла или рядом с .chat-timestamp) ... */
+
+.chat-list-time {
+  font-family: var(--font-family-main);
+  font-weight: 450;
+  font-size: 10px;
+  line-height: 10px;
+  color: var(--color-text-inactive);
+}
+
+/* === НОВОЕ: Стиль для "Печатает..." в хедере === */
+.chat-info-header .chat-status-header.typing-status {
+  color: var(--color-primary);
+  font-weight: 500;
+}
+
+/* ==================================== */
+/* 10. МОДАЛКА УДАЛЕНИЯ СООБЩЕНИЯ       */
+/* ==================================== */
+
+.delete-confirm-overlay {
+  position: absolute;
+  inset: 0;
+  background: transparent;
+  backdrop-filter: none;
+  pointer-events: none; /* клики проходят к модалке, но не блокируют чат */
+  z-index: 1100;
+  border-radius: 20px;
+}
+
+.delete-confirm-modal {
+  position: absolute;
+  width: 270px;
+  background: #f8f8f8;
+  border-radius: 20px;
+  box-shadow: 0px 6px 27.2px rgba(0, 0, 0, 0.07);
+  display: flex;
+  flex-direction: column;
+  padding: 8px 0;
+  gap: 8px;
+  box-sizing: border-box;
+  pointer-events: auto; /* модалка кликабельна */
+}
+
+.delete-confirm-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 16px;
+  cursor: pointer;
+  box-sizing: border-box;
+}
+
+.delete-confirm-option:hover {
+  background: #efeff1;
+}
+
+.delete-confirm-text {
+  font-family: "Suisse Intl", sans-serif;
+  font-weight: 450;
+  font-size: 16px;
+  line-height: 24px;
+  color: #e46261;
+}
+
+.delete-confirm-icon {
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.delete-confirm-icon img,
+.delete-confirm-icon svg {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.delete-confirm-icon svg {
+  display: block;
+}
+
+.delete-confirm-divider {
+  height: 0.5px;
+  width: 100%;
+  background: rgba(52, 106, 254, 0.11);
+}
+
+.delete-confirm-option.disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* ==================================== */
+/* 11. ПАНЕЛЬ ЭМОДЗИ */
+/* ==================================== */
+
+.emoji-picker {
+  position: absolute;
+  bottom: 80px;
+  left: 16px;
+  width: 350px;
+  height: 300px;
+  background: var(--color-background-1);
+  border-radius: 20px;
+  box-shadow: 0px 6px 27.2px rgba(0, 0, 0, 0.15);
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--color-divider);
+}
+
+.emoji-categories {
+  display: flex;
+  padding: 12px;
+  gap: 8px;
+  border-bottom: 1px solid var(--color-divider);
+  background: var(--color-background-2);
+}
+
+.emoji-category-btn {
+  width: 36px;
+  height: 36px;
+  border: none;
+  background: transparent;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.2s;
+}
+
+.emoji-category-btn:hover {
+  background: var(--color-background-hover);
+}
+
+.emoji-category-btn.active {
+  background: var(--color-primary);
+}
+
+.emoji-container {
+  flex: 1;
+  padding: 12px;
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 8px;
+  overflow-y: auto;
+}
+
+.emoji-btn {
+  width: 36px;
+  height: 36px;
+  border: none;
+  background: transparent;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s;
+}
+
+.emoji-btn:hover {
+  background: var(--color-background-hover);
+  transform: scale(1.1);
+}
+
+/* Скрываем скрепку когда есть текст ИЛИ открыты эмодзи */
+.chat-input-field:not(:placeholder-shown) ~ #attachmentIcon,
+#emojiPicker:not(.hidden) ~ #attachmentIcon {
+  display: none;
+}
+
+/* Скрываем микрофон когда есть текст ИЛИ открыты эмодзи */
+.chat-input-field:not(:placeholder-shown) ~ #micIcon,
+#emojiPicker:not(.hidden) ~ #micIcon {
+  display: none;
+}
+
+/* Показываем кнопку отправки когда есть текст ИЛИ открыты эмодзи */
+.chat-input-field:not(:placeholder-shown) ~ #sendButton,
+#emojiPicker:not(.hidden) ~ #sendButton {
+  display: flex !important;
+}
+
+/* ==================================== */
+/* 12. ВКЛАДКА НАСТРОЕК */
+/* ==================================== */
+
+.settings-section {
+  display: flex;
+  flex-direction: row;
+  gap: 10px;
+  flex-grow: 1;
+  height: 100vh;
+  padding: 8px 17px 8px 15px;
+  box-sizing: border-box;
+  margin-left: 0;
+}
+
+.settings-container {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  width: 660px;
+  height: 1059px;
+  flex-shrink: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+/* Заголовок "Настройки" */
+.settings-title {
+  font-family: var(--font-family-main);
+  font-weight: 600;
+  font-size: 48px;
+  line-height: 1.25em;
+  color: var(--color-text-dark); /* #02060F */
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 69px;
+  box-sizing: border-box;
+}
+
+/* Список настроек */
+.settings-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 4px;
+  width: 100%;
+  height: 985px;
+  background: var(--color-background-2); /* #EFEFF1 */
+  border-radius: 20px;
+  box-sizing: border-box;
+  overflow-y: auto;
+}
+
+.settings-list::-webkit-scrollbar {
+  width: 4px;
+}
+
+.settings-list::-webkit-scrollbar-thumb {
+  background-color: var(--color-text-inactive);
+  border-radius: 2px;
+}
+
+.settings-list::-webkit-scrollbar-track {
+  background-color: transparent;
+}
+
+/* Элемент настроек */
+.settings-item {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  width: 100%;
+  background: transparent;
+}
+
+.settings-item-highlighted {
+  background: #e5e5e5; /* из Figma: fill_ZHRIJ2 */
+}
+
+.settings-item-content {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 16px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.settings-item-left {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+  flex-grow: 1;
+}
+
+.settings-item-icon {
+  flex-shrink: 0;
+}
+
+.settings-avatar {
+  width: 76px;
+  height: 76px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.settings-item-text {
+  display: flex;
+  flex-direction: column;
+  width: 460px;
+  box-sizing: border-box;
+}
+
+.settings-item-title {
+  font-family: var(--font-family-main);
+  font-weight: 600;
+  font-size: 20px;
+  line-height: 1.2em;
+  color: var(--color-text-dark); /* #02060F */
+  width: 100%;
+}
+
+.settings-item-subtitle {
+  font-family: var(--font-family-main);
+  font-weight: 450;
+  font-size: 16px;
+  line-height: 1.125em;
+  color: var(--color-text-inactive); /* #ACADB2 */
+  width: 100%;
+  height: 39px;
+  box-sizing: border-box;
+}
+
+.settings-item-arrow {
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.settings-item-arrow img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  /* из Figma: иконка chevron-left в настройках серая (#ACADB2), но в макете она белая (#FFFFFF) */
+  /* Оставляем белой, так как в макете fill_30CCWM = #FFFFFF */
+  filter: brightness(0) invert(1);
+}
+
+.settings-item-divider {
+  width: 100%;
+  height: 1px;
+  background: var(--color-divider); /* #E2E2E2 */
+}
+
+.settings-item-last .settings-item-divider {
+  display: none; /* Скрываем разделитель у последнего элемента */
+}
+
+/* Информационный блок */
+.settings-info {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 30px;
+  padding: 83px 278px;
+  width: 1093px;
+  height: 1059px;
+  background: var(--color-background-2); /* #EFEFF1 */
+  border-radius: 30px;
+  box-sizing: border-box;
+  flex-shrink: 0;
+}
+
+.settings-info-content {
+  display: flex;
+  flex-direction: column;
+  gap: 26px;
+  width: 537px;
+  align-items: center;
+}
+
+.settings-info-illustration {
+  width: 309px;
+  height: 325.75px;
+  flex-shrink: 0;
+}
+
+.settings-info-illustration img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.settings-info-text {
+  font-family: var(--font-family-main);
+  font-weight: 450;
+  font-size: 44px;
+  line-height: 1.0909090909090908em;
+  letter-spacing: -0.03em;
+  text-align: center;
+  color: var(--color-primary); /* #346AFE */
+  width: 100%;
+}
+
+/* Скрытие/показ секций при переключении вкладок */
+.chat-list.hidden,
+.settings-section.hidden {
+  display: none !important;
+}
+
+.chat-empty.hidden,
+.chat-window.hidden {
+  display: none !important;
+}
+
+.app.contacts-open .chat-window,
+.app.contacts-open .chat-empty,
+.app.contacts-open .chat-list {
+  display: none !important;
+}
+
+/* ==================================== */
+/* REPLY PREVIEW (Ответ/Редактирование) */
+/* ==================================== */
+.reply-preview {
+  padding: 8px 12px;
+  background-color: var(--color-background-2);
+  border-top: 1px solid var(--color-divider);
+  border-bottom: 1px solid var(--color-divider);
+}
+
+.reply-preview-content {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.reply-preview-info {
+  flex: 1;
+  font-size: 13px;
+  color: var(--color-text-dark);
+  line-height: 1.4;
+}
+
+.reply-preview-info strong {
+  color: var(--color-primary);
+  font-weight: 600;
+}
+
+.reply-preview-close {
+  background: none;
+  border: none;
+  font-size: 20px;
+  color: var(--color-text-inactive);
+  cursor: pointer;
+  padding: 0;
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+  transition: background-color 0.2s;
+}
+
+.reply-preview-close:hover {
+  background-color: var(--color-background-hover);
+  color: var(--color-text-dark);
+}
+
+/* ==================================== */
+/* Скрытие элементов для поиска и переключения */
+/* ==================================== */
+
+/* Скрытие/показ секций при переключении вкладок */
+.chat-list.hidden,
+.settings-section.hidden,
+.chat-empty.hidden,
+.chat-window.hidden {
+  display: none !important;
+}
+
+/* ВАЖНО: Скрытие отдельных элементов списка чатов при поиске */
+.chat-item.hidden {
+  display: none;
+}
+.hidden {
+  display: none !important;
+}
+
+/* ==================================== */
+/* 11. ПРОФИЛЬ ПОЛЬЗОВАТЕЛЯ (ПРАВАЯ БОКОВАЯ ПАНЕЛЬ ПО FIGMA) */
+/* ==================================== */
+
+.profile-section {
+  display: flex;
+  flex-direction: column;
+  width: 627px;
+  height: 100vh;
+  flex-shrink: 0;
+  padding: 8px 17px 8px 0;
+  box-sizing: border-box;
+  transition: transform 0.3s ease, opacity 0.3s ease;
+}
+
+.profile-section.hidden {
+  display: none;
+}
+
+.profile-container {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  background: var(--color-background-2); /* #EFEFF1 */
+  border-radius: 20px;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.profile-frame {
+  display: flex;
+  flex-direction: column;
+  gap: 25px;
+  padding: 0px 20px 4px;
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+.profile-frame::-webkit-scrollbar {
+  width: 6px;
+}
+
+.profile-frame::-webkit-scrollbar-thumb {
+  background-color: #acadb2;
+  border-radius: 3px;
+}
+
+.profile-frame::-webkit-scrollbar-track {
+  background-color: transparent;
+}
+
+/* Frame 136: Header Section */
+.profile-header-section {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  align-self: stretch;
+  gap: 0;
+  position: relative;
+}
+
+.profile-header-background {
+  position: relative;
+  width: calc(100% + 40px);
+  margin-left: -20px;
+  margin-right: -20px;
+  height: 320px;
+  overflow: hidden;
+  border-radius: 20px 20px 0 0;
+  flex-shrink: 0;
+  background: var(--color-background-2);
+}
+
+.profile-header-background img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 30%;
+  display: block;
+}
+
+.profile-back-btn {
+  position: absolute;
+  left: 10px;
+  top: 19px;
+  width: 32px;
+  height: 32px;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2;
+  padding: 0;
+}
+
+.profile-back-btn img {
+  width: 100%;
+  height: 100%;
+  filter: brightness(0) invert(1); /* Белая иконка */
+}
+
+.profile-header-info {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0;
+  padding: 20px 0 0 0;
+  width: 100%;
+  background: var(--color-background-2);
+}
+
+.profile-name {
+  font-family: var(--font-family-main);
+  font-weight: 700;
+  font-size: 32px;
+  line-height: 1.1em;
+  color: var(--color-text-dark); /* #02060F */
+  margin: 0 0 5px 0;
+  text-align: left;
+}
+
+.profile-email {
+  font-family: var(--font-family-main);
+  font-weight: 450;
+  font-size: 20px;
+  line-height: 1.0833333333333333em;
+  color: var(--color-text-inactive); /* #ACADB2 */
+  margin: 0 0 5px 0;
+  text-align: left;
+}
+
+.profile-quote {
+  font-family: var(--font-family-main);
+  font-weight: 450;
+  font-size: 20px;
+  line-height: 1.0833333333333333em;
+  color: var(--color-text-inactive); /* #ACADB2 */
+  margin: 0;
+  text-align: left;
+  width: 100%;
+}
+
+/* Frame 151: Actions Section */
+.profile-actions-section {
+  display: flex;
+  flex-direction: row;
+  justify-content: stretch;
+  align-items: stretch;
+  align-self: stretch;
+  gap: 5px;
+}
+
+.profile-action-button {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 0px;
+  flex: 1;
+  background: rgba(52, 106, 254, 0.11); /* rgba(52, 106, 254, 0.11) */
+  border: none;
+  border-radius: 16px;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.profile-action-button:hover {
+  background: rgba(52, 106, 254, 0.15);
+}
+
+.profile-action-button img {
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+}
+
+.profile-action-button span {
+  font-family: var(--font-family-main);
+  font-weight: 400;
+  font-size: 8px;
+  line-height: 1.5em;
+  color: #9EB6F6;
+  text-align: center;
+}
+
+.profile-menu-btn {
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  padding: 16px 0px;
+  min-height: 63px;
+  background: #E5E5E6;
+  border-radius: 16px;
+}
+
+.profile-menu-btn img {
+  width: 19.2px;
+  height: 4.8px;
+}
+
+/* Frame 148: Media Section */
+.profile-media-section {
+  display: flex;
+  flex-direction: column;
+  align-self: stretch;
+  gap: 15px;
+  flex: 1;
+  min-height: 0;
+}
+
+.profile-media-tabs {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+  align-self: stretch;
+  gap: 20px;
+}
+
+.profile-media-tab {
+  font-family: var(--font-family-main);
+  font-weight: 450;
+  font-size: 24px;
+  line-height: 1.0833333333333333em;
+  color: #D8D8DB;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+  text-align: left;
+  transition: color 0.2s;
+}
+
+.profile-media-tab.active {
+  color: var(--color-text-dark); /* #02060F */
+}
+
+.profile-media-tab:hover {
+  color: var(--color-text-dark);
+}
+
+.profile-content-area {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  align-self: stretch;
+}
+
+.profile-content-area::-webkit-scrollbar {
+  width: 6px;
+}
+
+.profile-content-area::-webkit-scrollbar-thumb {
+  background-color: #acadb2;
+  border-radius: 3px;
+}
+
+.profile-content-area::-webkit-scrollbar-track {
+  background-color: transparent;
+}
+
+.profile-content-area.profile-media-grid {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-content: flex-start;
+}
+
+.profile-media-item {
+  position: relative;
+  width: calc(50% - 5px);
+  height: 150px;
+  border-radius: 16px;
+  overflow: hidden;
+  background: #F5F5F5;
+  cursor: pointer;
+  transition: transform 0.2s;
+}
+
+.profile-media-item:hover {
+  transform: scale(1.02);
+}
+
+.profile-media-item img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.profile-media-video-icon {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 40px;
+  height: 40px;
+  background: rgba(0, 0, 0, 0.6);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-size: 16px;
+  pointer-events: none;
+}
+
+/* Стили для ссылок (по Figma) */
+.profile-content-area.profile-links-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.profile-links-date-header {
+  font-family: var(--font-family-main);
+  font-weight: 450;
+  font-size: 18px;
+  line-height: 1.1111111111111112em;
+  color: var(--color-text-dark); /* #02060F */
+  margin-bottom: 5px;
+  margin-top: 15px;
+}
+
+.profile-links-date-header:first-child {
+  margin-top: 0;
+}
+
+.profile-link-item {
+  display: flex;
+  flex-direction: row;
+  align-self: stretch;
+  gap: 8px;
+  padding: 10px;
+  background: #E3E3E5; /* Серый фон */
+  border: none;
+  border-radius: 16px;
+  cursor: pointer;
+  transition: background-color 0.2s;
+  position: relative;
+}
+
+.profile-link-item:hover {
+  background: rgba(52, 106, 254, 0.11); /* Синий фон при наведении */
+}
+
+.profile-link-item:hover .profile-link-url {
+  color: #346AFE; /* Синий цвет URL при наведении */
+}
+
+.profile-link-item:hover .profile-link-title {
+  color: #346AFE; /* Синий цвет заголовка при наведении */
+}
+
+.profile-link-preview {
+  width: 73px;
+  height: 62px;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #F5F5F5;
+  flex-shrink: 0;
+}
+
+.profile-link-preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.profile-link-info {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 3px;
+  flex: 1;
+  min-width: 0;
+}
+
+.profile-link-title {
+  font-family: var(--font-family-main);
+  font-weight: 450;
+  font-size: 14px;
+  line-height: 1.1428571428571428em;
+  color: var(--color-text-dark); /* #02060F */
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-align: left;
+}
+
+.profile-link-url {
+  font-family: var(--font-family-main);
+  font-weight: 400;
+  font-size: 14px;
+  line-height: 1.1428571428571428em;
+  color: #B6B7BA; /* Серый цвет вместо синего */
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+
+/* Стили для файлов (по Figma) */
+.profile-content-area.profile-files-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.profile-files-date-header {
+  font-family: var(--font-family-main);
+  font-weight: 450;
+  font-size: 18px;
+  line-height: 1.1111111111111112em;
+  color: var(--color-text-dark); /* #02060F */
+  margin-bottom: 5px;
+  margin-top: 15px;
+}
+
+.profile-files-date-header:first-child {
+  margin-top: 0;
+}
+
+.profile-file-item {
+  display: flex;
+  flex-direction: row;
+  align-self: stretch;
+  gap: 8px;
+  padding: 10px;
+  background: #E3E3E5; /* Серый фон */
+  border: none;
+  border-radius: 16px;
+  cursor: pointer;
+  transition: background-color 0.2s;
+  position: relative;
+}
+
+.profile-file-item:hover {
+  background: rgba(52, 106, 254, 0.11); /* Синий фон при наведении */
+}
+
+.profile-file-item:hover .profile-file-size {
+  color: #346AFE; /* Синий цвет размера при наведении */
+}
+
+.profile-file-item:hover .profile-file-name {
+  color: #346AFE; /* Синий цвет названия при наведении */
+}
+
+.profile-file-icon {
+  width: 73px;
+  height: 62px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  flex-shrink: 0;
+  background: #F5F5F5;
+  border-radius: 10px;
+}
+
+.profile-file-info {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 3px;
+  flex: 1;
+  min-width: 0;
+}
+
+.profile-file-name {
+  font-family: var(--font-family-main);
+  font-weight: 450;
+  font-size: 14px;
+  line-height: 1.1428571428571428em;
+  color: var(--color-text-dark); /* #02060F */
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-align: left;
+}
+
+.profile-file-size {
+  font-family: var(--font-family-main);
+  font-weight: 400;
+  font-size: 14px;
+  line-height: 1.1428571428571428em;
+  color: #B6B7BA; /* Серый цвет вместо синего */
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+
+/* Стили для голосовых сообщений */
+.profile-voice-list {
+  display: flex;
+  flex-direction: column;
+  align-self: stretch;
+  gap: 0;
+}
+
+.profile-voice-date-group {
+  display: flex;
+  flex-direction: column;
+  align-self: stretch;
+  gap: 0;
+  margin: 0 0 10px 0;
+}
+
+.profile-voice-date-header {
+  font: inherit;
+  color: inherit;
+  margin: 0 0 6px 0;
+}
+
+.profile-voice-item {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  padding: 10px;
+  background: #E3E3E5;
+  border: none;
+  border-radius: 16px;
+  cursor: default;
+  position: relative;
+  width: 100%;
+  box-sizing: border-box;
+  transition: background-color 0.2s ease;
+}
+
+.profile-voice-item.playing {
+  background: #DAE0F2;
+}
+
+.profile-voice-play-circle {
+  width: 63px;
+  height: 63px;
+  background: #346AFE;
+  border: none;
+  border-radius: 36.5px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  position: relative;
+  cursor: pointer;
+  padding: 0;
+}
+
+.profile-voice-play-icon,
+.profile-voice-pause-icon {
+  width: 17.5px;
+  height: 22.5px;
+  object-fit: contain;
+  position: absolute;
+  filter: brightness(0) invert(1); /* Белый цвет */
+  stroke-width: 2.5px;
+}
+
+.profile-voice-pause-icon {
+  display: none;
+}
+
+.profile-voice-content {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 3px;
+  flex: 1;
+  min-width: 0;
+  height: 63px;
+}
+
+.profile-voice-title {
+  font-family: "Suisse Intl", sans-serif;
+  font-weight: 450;
+  font-size: 18px;
+  line-height: 1.1111111111111112em;
+  color: #02060F;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.profile-voice-time-waveform {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  width: 100%;
+  align-self: stretch;
+}
+
+.profile-voice-time {
+  font-family: "Suisse Intl", sans-serif;
+  font-weight: 400;
+  font-size: 14px;
+  line-height: 1.1428571428571428em;
+  color: #B6B7BA;
+  white-space: nowrap;
+  margin-bottom: 0;
+  width: 100%;
+}
+
+.profile-voice-waveform-container {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 5px;
+  width: 100%;
+  height: 26px;
+  margin-top: 0;
+  align-self: stretch;
+}
+
+.profile-voice-waveform {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 5px;
+  width: 100%;
+  height: 26px;
+  flex: 1;
+}
+
+.profile-voice-wave-bar {
+  width: 5px;
+  height: 5px;
+  background: #D1D1D3;
+  border-radius: 2.5px;
+  flex-shrink: 0;
+  transition: background 0.15s ease, height 0.15s ease;
+}
+
+.profile-voice-item.playing .profile-voice-wave-bar.played {
+  background: #346AFE;
+}
+
+/* Плавная анимация для активных баров при воспроизведении */
+.profile-voice-item.playing .profile-voice-wave-bar.played {
+  animation: wavePulse 0.8s ease-in-out infinite;
+  animation-delay: calc(var(--bar-index, 0) * 0.05s);
+}
+
+@keyframes wavePulse {
+  0%, 100% {
+    opacity: 1;
+    transform: scaleY(1);
+  }
+  50% {
+    opacity: 0.8;
+    transform: scaleY(0.95);
+  }
+}
+
+.profile-voice-progress-bar {
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 100%;
+  background: rgba(52, 106, 254, 0.1);
+  width: 0%;
+  transition: width 0.1s linear;
+  z-index: 1;
+  pointer-events: none;
+  border-radius: 16px;
+}
+
+
+/* Адаптивность для мобильных устройств */
+@media (max-width: 1400px) {
+  .profile-section {
+    width: 100%;
+    max-width: 500px;
+  }
+
+  .profile-container {
+    height: auto;
+    min-height: 100vh;
+  }
+
+  .profile-frame {
+    height: auto;
+    min-height: 100%;
+  }
+
+  .profile-media-item {
+    width: calc(50% - 5px);
+    height: auto;
+    aspect-ratio: 285 / 182;
+  }
+}
+
+@media (max-width: 900px) {
+  .profile-section {
+    position: fixed;
+    top: 0;
+    right: 0;
+    width: 100%;
+    max-width: 100%;
+    height: 100vh;
+    z-index: 1000;
+    background: rgba(0, 0, 0, 0.5);
+    padding: 0;
+  }
+
+  .profile-container {
+    width: 100%;
+    max-width: 100%;
+    height: 100vh;
+    border-radius: 0;
+    margin: 0;
+  }
+
+  .profile-frame {
+    padding: 0px 16px 4px;
+  }
+
+  .profile-header-background {
+    width: 100%;
+  }
+}
+
+/* --- Контакты --- */
+/* Контакты — отдельный экран в общей сетке */
+
+.contacts-section {
+  display: flex;
+  flex-direction: row;
+  flex-grow: 1;
+  height: 100vh;
+  background: #F5F5F5;
+  margin-left: 0;
+  overflow: visible;
+}
+
+.contacts-section.hidden {
+  display: none !important;
+}
+
+.contacts-main-wrapper {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  background: #F5F5F5;
+  overflow: visible;
+}
+
+/* Основной контент */
+.contacts-content-wrapper {
+  width: 660px;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: #FFFFFF;
+  padding: 8px 4px;
+  box-sizing: border-box;
+  overflow: visible;
+}
+
+/* Заголовок */
+.contacts-header-section {
+  padding: 0;
+  margin-bottom: 5px;
+  background: #FFFFFF;
+}
+
+.contacts-header-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+}
+
+.contacts-main-title {
+  font-family: 'Suisse Intl', sans-serif;
+  font-size: 40px;
+  font-weight: 600;
+  line-height: 1.05em;
+  color: #02060F;
+  margin: 0;
+}
+
+.contacts-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.contacts-sort-btn {
+  font-family: 'Suisse Intl', sans-serif;
+  font-size: 16px;
+  font-weight: 450;
+  line-height: 1.125em;
+  color: #ACADB2;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+}
+
+.contacts-add-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: #346AFE;
+  color: #FFFFFF;
+  border: none;
+  border-radius: 10px;
+  padding: 10px 14px;
+  font-family: 'Suisse Intl', sans-serif;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.125em;
+  cursor: pointer;
+  transition: opacity 0.2s ease;
+  white-space: nowrap;
+}
+
+.contacts-add-btn:hover {
+  opacity: 0.9;
+}
+
+.contacts-add-btn svg {
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+}
+
+/* Список контактов */
+.contacts-list-wrapper {
+  flex: 1;
+  overflow-y: auto;
+  background: #EFEFF1;
+  border-radius: 20px;
+  padding: 4px;
+}
+
+.contacts-list-main {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  background: #EFEFF1;
+  border-radius: 20px;
+}
+
+.contacts-empty {
+  color: #ACADB2;
+  text-align: center;
+  padding: 60px 32px;
+  font-size: 16px;
+  font-weight: 450;
+}
+
+.contact-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 16px;
+  background: #EFEFF1;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+  position: relative;
+  border-radius: 0;
+}
+
+.contact-card::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: #E2E2E2;
+}
+
+.contact-card:last-child::after {
+  display: none;
+}
+
+.contact-card:hover {
+  background-color: rgba(52, 106, 254, 0.05);
+}
+
+.contact-avatar {
+  width: 63px;
+  height: 63px;
+  border-radius: 50%;
+  overflow: hidden;
+  flex-shrink: 0;
+  position: relative;
+  background: rgba(0, 0, 0, 0.04);
+}
+
+.contact-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.contact-online-dot {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  width: 17px;
+  height: 17px;
+  background: #37E342;
+  border: 2px solid #EFEFF1;
+  border-radius: 50%;
+}
+
+.contact-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  flex: 1;
+  min-width: 0;
+  width: 460px;
+}
+
+.contact-name {
+  font-family: 'Suisse Intl', sans-serif;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.2em;
+  color: #02060F;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.contact-name-star {
+  color: inherit;
+  font-size: 20px;
+}
+
+.contact-status {
+  font-family: 'Suisse Intl', sans-serif;
+  font-size: 16px;
+  font-weight: 450;
+  line-height: 1.125em;
+  color: #ACADB2;
+}
+
+.contact-status.online {
+  color: #346AFE;
+}
+
+.contact-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  color: #6a6f78;
+  font-size: 13px;
+}
+
+.contact-meta span {
+  white-space: nowrap;
+}
+
+.contact-missing {
+  color: #ff6b6b;
+  font-size: 13px;
+}
+
+/* Правая панель с иллюстрацией */
+.contacts-side-panel {
+  flex: 1;
+  min-width: 744px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  position: relative;
+  background: #FFFFFF;
+}
+
+.contacts-illustration-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 26px;
+  max-width: 744px;
+  padding: 0 20px;
+}
+
+.contacts-illustration {
+  width: 481px;
+  height: 458px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.contacts-illustration svg {
+  width: 100%;
+  height: 100%;
+}
+
+.contacts-side-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 26px;
+  width: 100%;
+}
+
+.contacts-side-text {
+  font-family: 'Suisse Intl', sans-serif;
+  font-size: 44px;
+  font-weight: 400;
+  line-height: 1.045em;
+  letter-spacing: -0.03em;
+  text-align: center;
+  color: #346AFE;
+  margin: 0;
+  max-width: 744px;
+}
+
+.contacts-invite-link-btn {
+  background: #346AFE;
+  color: #FFFFFF;
+  border: none;
+  border-radius: 16px;
+  padding: 16px 0;
+  font-family: 'Suisse Intl', sans-serif;
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.33em;
+  letter-spacing: -0.03em;
+  cursor: pointer;
+  transition: opacity 0.2s ease;
+  width: 100%;
+  max-width: 744px;
+}
+
+.contacts-invite-link-btn:hover {
+  opacity: 0.9;
+}
+
+@media (max-width: 1200px) {
+  .contacts-section {
+    padding: 20px;
+  }
+
+  .contacts-list {
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  }
+}
+
+@media (max-width: 900px) {
+  .contacts-topbar {
+    align-items: flex-start;
+  }
+
+  .contacts-topbar__actions {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .contacts-search {
+    flex: 1;
+  }
+}
+
+/* Стили для отдельного окна контактов (по Figma) */
+.contacts-main-wrapper {
+  display: flex;
+  width: 100%;
+  height: 100vh;
+  background: #F5F5F5;
+  overflow: hidden;
+}
+
+/* Левая боковая панель (Navbar) */
+.contacts-navbar {
+  width: 129px;
+  height: 100vh;
+  background: #EFEFF1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  padding: 38px 40px;
+  flex-shrink: 0;
+}
+
+.contacts-nav-menu {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  height: 100%;
+  width: 100%;
+}
+
+.contacts-nav-top,
+.contacts-nav-bottom {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 22px;
+  width: 100%;
+}
+
+.contacts-nav-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+  width: 100%;
+}
+
+.contacts-nav-item img {
+  width: 44px;
+  height: 44px;
+}
+
+.contacts-nav-item span {
+  font-family: 'Suisse Intl', sans-serif;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.14;
+  letter-spacing: -0.03em;
+  color: #ACADB2;
+  text-align: center;
+}
+
+.contacts-nav-item.active span {
+  color: #346AFE;
+}
+
+/* Основной контент */
+.contacts-content-wrapper {
+  width: 660px;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: #FFFFFF;
+  padding: 8px 4px;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+/* Заголовок */
+.contacts-header-section {
+  padding: 0;
+  margin-bottom: 5px;
+}
+
+.contacts-header-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+}
+
+.contacts-main-title {
+  font-family: 'Suisse Intl', sans-serif;
+  font-size: 40px;
+  font-weight: 600;
+  line-height: 1.05em;
+  color: #02060F;
+  margin: 0;
+}
+
+.contacts-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.contacts-sort-btn {
+  font-family: 'Suisse Intl', sans-serif;
+  font-size: 16px;
+  font-weight: 450;
+  line-height: 1.125em;
+  color: #ACADB2;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+}
+
+.contacts-add-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: #346AFE;
+  color: #FFFFFF;
+  border: none;
+  border-radius: 10px;
+  padding: 10px 14px;
+  font-family: 'Suisse Intl', sans-serif;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.125em;
+  cursor: pointer;
+  transition: opacity 0.2s ease;
+}
+
+.contacts-add-btn:hover {
+  opacity: 0.9;
+}
+
+.contacts-add-btn svg {
+  width: 24px;
+  height: 24px;
+}
+
+/* Список контактов */
+.contacts-list-wrapper {
+  flex: 1;
+  overflow-y: auto;
+  background: #EFEFF1;
+  border-radius: 20px;
+  padding: 4px;
+}
+
+.contacts-list-main {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  background: #EFEFF1;
+  border-radius: 20px;
+}
+
+.contact-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 16px;
+  background: #EFEFF1;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+  position: relative;
+}
+
+.contact-card::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: #E2E2E2;
+}
+
+.contact-card:last-child::after {
+  display: none;
+}
+
+.contact-card:hover {
+  background-color: rgba(52, 106, 254, 0.05);
+}
+
+.contact-avatar {
+  width: 63px;
+  height: 63px;
+  border-radius: 50%;
+  overflow: hidden;
+  flex-shrink: 0;
+  position: relative;
+  background: rgba(0, 0, 0, 0.04);
+}
+
+.contact-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.contact-online-dot {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  width: 17px;
+  height: 17px;
+  background: #37E342;
+  border: 2px solid #EFEFF1;
+  border-radius: 50%;
+}
+
+.contact-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  flex: 1;
+  min-width: 0;
+  width: 460px;
+}
+
+.contact-name {
+  font-family: 'Suisse Intl', sans-serif;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.2em;
+  color: #02060F;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.contact-name-star {
+  color: inherit;
+  font-size: 20px;
+}
+
+.contact-status {
+  font-family: 'Suisse Intl', sans-serif;
+  font-size: 16px;
+  font-weight: 450;
+  line-height: 1.125em;
+  color: #ACADB2;
+}
+
+.contact-status.online {
+  color: #346AFE;
+}
+
+.contacts-empty {
+  color: #ACADB2;
+  text-align: center;
+  padding: 60px 32px;
+  font-size: 16px;
+  font-weight: 450;
+}
+
+/* Правая панель с иллюстрацией */
+.contacts-side-panel {
+  flex: 1;
+  min-width: 744px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  position: relative;
+  background: #FFFFFF;
+}
+
+.contacts-illustration-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 26px;
+  max-width: 744px;
+  padding: 0 20px;
+}
+
+.contacts-illustration {
+  width: 481px;
+  height: 458px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.contacts-illustration svg {
+  width: 100%;
+  height: 100%;
+}
+
+.contacts-side-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 26px;
+  width: 100%;
+}
+
+.contacts-side-text {
+  font-family: 'Suisse Intl', sans-serif;
+  font-size: 44px;
+  font-weight: 400;
+  line-height: 1.045em;
+  letter-spacing: -0.03em;
+  text-align: center;
+  color: #346AFE;
+  margin: 0;
+  max-width: 744px;
+}
+
+.contacts-invite-link-btn {
+  background: #346AFE;
+  color: #FFFFFF;
+  border: none;
+  border-radius: 16px;
+  padding: 16px 0;
+  font-family: 'Suisse Intl', sans-serif;
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.33em;
+  letter-spacing: -0.03em;
+  cursor: pointer;
+  transition: opacity 0.2s ease;
+  width: 100%;
+  max-width: 744px;
+}
+
+.contacts-invite-link-btn:hover {
+  opacity: 0.9;
+}
+
+/* Старые стили для обратной совместимости */
+.contacts-window-container {
+  width: 100%;
+  height: 100vh;
+  background: #F5F5F5;
+  padding: 0;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1300;
+}
+
+.modal-backdrop.hidden {
+  display: none;
+}
+
+.add-contact-modal {
+  width: 420px;
+  background: #f7f8fb;
+  border-radius: 16px;
+  padding: 20px;
+  box-shadow: 0 16px 60px rgba(0, 0, 0, 0.12);
+}
+
+.add-contact-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.add-contact-header h3 {
+  margin: 0;
+  font-size: 20px;
+}
+
+.add-contact-header p {
+  margin: 4px 0 0 0;
+  color: #6a6f78;
+  font-size: 13px;
+}
+
+.modal-close-btn {
+  background: #fff;
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.add-contact-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.form-label {
+  font-size: 13px;
+  color: #6a6f78;
+}
+
+.form-input {
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-size: 14px;
+  outline: none;
+}
+
+.form-input:focus {
+  border-color: #5373ff;
+}
+
+.form-error {
+  color: #e46261;
+  font-size: 13px;
+  padding: 8px 10px;
+  background: rgba(228, 98, 97, 0.1);
+  border-radius: 10px;
+}
+
+.add-contact-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.primary-btn {
+  background: #346afe;
+  color: #fff;
+  border: none;
+  border-radius: 10px;
+  padding: 10px 16px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.secondary-btn {
+  background: #eceff4;
+  border: none;
+  color: #1c1e21;
+  border-radius: 10px;
+  padding: 10px 16px;
+  cursor: pointer;
+}
+
+/* ==================================== */
+/* ГРУППЫ - Layout как в Figma         */
+/* ==================================== */
+
+.groups-section {
+  display: flex;
+  flex-direction: row;
+  flex-grow: 1;
+  height: 100vh;
+  background: #F5F5F5;
+  margin-left: 0;
+  overflow: hidden;
+}
+
+.groups-section.hidden {
+  display: none !important;
+}
+
+.groups-main-wrapper {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  background: #F5F5F5;
+  gap: 5px;
+  padding: 8px 0;
+  box-sizing: border-box;
+}
+
+/* Левая часть: список групп */
+.groups-content-wrapper {
+  width: 660px;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: transparent;
+  padding: 0 4px;
+  margin-left: 15px;
+  margin-right: 10px;
+  box-sizing: border-box;
+  gap: 5px;
+}
+
+.groups-header-section {
+  padding: 0;
+  margin-bottom: 0;
+  background: transparent;
+}
+
+.groups-header-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  gap: 126px;
+}
+
+.groups-main-title {
+  font-family: 'Suisse Intl', sans-serif;
+  font-size: 40px;
+  font-weight: 600;
+  line-height: 1.05em;
+  color: #02060F;
+  margin: 0;
+}
+
+.groups-create-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: #346AFE;
+  color: #FFFFFF;
+  border: none;
+  border-radius: 10px;
+  padding: 10px 14px;
+  font-family: 'Suisse Intl', sans-serif;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.125em;
+  cursor: pointer;
+  transition: opacity 0.2s ease;
+  white-space: nowrap;
+}
+
+.groups-create-btn:hover {
+  opacity: 0.9;
+}
+
+.groups-create-btn svg {
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+}
+
+.groups-list-wrapper {
+  flex: 1;
+  overflow-y: auto;
+  background: #EFEFF1;
+  border-radius: 20px;
+  padding: 4px;
+  box-sizing: border-box;
+  min-height: 0;
+}
+
+.groups-list-main {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  background: #EFEFF1;
+  border-radius: 20px;
+}
+
+.groups-empty {
+  color: #ACADB2;
+  text-align: center;
+  padding: 60px 32px;
+  font-size: 16px;
+  font-weight: 450;
+}
+
+.groups-list-wrapper::-webkit-scrollbar {
+  width: 6px;
+}
+
+.groups-list-wrapper::-webkit-scrollbar-thumb {
+  background-color: #acadb2;
+  border-radius: 3px;
+  min-height: 40px;
+}
+
+.groups-list-wrapper::-webkit-scrollbar-track {
+  background-color: transparent;
+}
+
+/* Активное состояние группы в списке */
+#groupsList .chat-list-item-btn.active {
+  background: lab(91.06% -4.33 -13.6);
+}
+
+#groupsList .chat-list-item-btn:hover {
+  background-color: var(--color-background-hover);
+}
+
+/* Правая часть: окно чата группы */
+.groups-chat-empty {
+  flex-grow: 1;
+  height: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: #FFFFFF;
+  border-radius: 20px;
+  padding: 20px;
+  box-sizing: border-box;
+  margin: 0 17px 0 0;
+}
+
+.groups-chat-empty.hidden {
+  display: none !important;
+}
+
+.groups-chat-window {
+  flex-grow: 1;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: #FFFFFF;
+  border-radius: 20px;
+  margin: 0 17px 0 0;
+  overflow: hidden;
+  position: relative;
+}
+
+.groups-chat-window.hidden {
+  display: none !important;
+}
+
+/* Используем те же стили для элементов чата группы, что и для обычного чата */
+#groupsChatMessages {
+  flex-grow: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 20px 25px;
+  background-color: var(--color-background-2);
+  border-top: 1px solid var(--color-divider);
+  min-height: 0;
+}
+
+#groupsChat-input-container {
+  flex-shrink: 0;
+  padding: 10px 16px;
+  background: var(--color-background-2);
+  border-top: 1px solid var(--color-divider);
+  border-radius: 0 0 18px 18px;
+  position: relative;
+}
+

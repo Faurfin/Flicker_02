@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Авторизация :: Flicker</title>
+    <link href="/auth_static/auth.css" rel="stylesheet" type="text/css">
+</head>
+<body>
+    <div class="container">
+        <!-- ЛЕВАЯ ПАНЕЛЬ: ФОРМА РЕГИСТРАЦИИ -->
+        <div class="auth-panel">
+            <!-- СТАТИЧНЫЙ КОНТЕНТ -->
+            <div class="static-content">
+                <h1 class="logo-title">Flicker</h1>
+                <h2 class="title">Добро пожаловать!</h2>
+
+                <!-- Вкладки -->
+                <div class="tab-container">
+                    <button class="tab-button" data-tab="register">Регистрация</button>
+                    <button class="tab-button" data-tab="login">Вход</button>
+                </div>
+            </div>
+
+            <!-- ФОРМЫ -->
+            <div class="forms-container">
+                <!-- РЕГИСТРАЦИЯ -->
+                <form 
+                    id="register-form" 
+                    class="form"
+                    action="/register" 
+                    method="post">
+                    
+                    <div class="input-group">
+                        <label for="username" class="input-label">Имя пользователя</label>
+                        <input type="text" id="username" name="username" class="username-input" placeholder="Имя пользователя" required>
+                    </div>
+                    
+                    <div class="input-group">
+                        <label for="email" class="input-label">Email</label>
+                        <input type="email" id="email" name="email" class="email-input" placeholder="Email" required>
+                    </div>
+                    
+                    <div class="input-group">
+                        <div class="password-input-container">
+                            <label for="password" class="input-label">Пароль</label>
+                            <input type="password" id="password" name="password" class="password-input" placeholder="Пароль" required>
+                            <button type="button" class="toggle-password" aria-label="Показать пароль">
+                                <img src="/images/eye-open.svg" alt="Показать пароль" class="eye-open">
+                                <img src="/images/eye-closed.svg" alt="Скрыть пароль" class="eye-closed">
+                            </button>
+                        </div>
+                    </div>
+
+                    {% if tab == 'register' and error_message %}
+                        <p style="color: red; font-size: 0.9em; margin-top: 5px;">{{ error_message }}</p>
+                    {% endif %}
+
+                    <button type="submit" class="continue-button">Зарегистрироваться</button>
+                </form>
+                    
+                <!-- ВХОД -->
+                <form 
+                    id="login-form" 
+                    class="form" 
+                    action="/login" 
+                    method="post">
+                    
+                    <div class="input-group">
+                        <label for="login-email" class="input-label">Email</label>
+                        <input type="email" id="login-email" name="email" class="email-input" placeholder="Email" required>
+                    </div>
+                    
+                    <div class="input-group">
+                        <div class="password-input-container">
+                            <label for="login-password" class="input-label">Пароль</label>
+                            <input type="password" id="login-password" name="password" class="password-input" placeholder="Пароль" required>
+                            <button type="button" class="toggle-password" aria-label="Показать пароль">
+                                <img src="/images/eye-open.svg" alt="Показать пароль" class="eye-open">
+                                <img src="/images/eye-closed.svg" alt="Скрыть пароль" class="eye-closed">
+                            </button>
+                        </div>
+                    </div>
+
+                    {% if tab == 'login' and error_message %}
+                        <p style="color: red; font-size: 0.9em; margin-top: 5px;">{{ error_message }}</p>
+                    {% endif %}
+                    {% if tab == 'login' and success_message %}
+                        <p style="color: green; font-size: 0.9em; margin-top: 5px;">{{ success_message }}</p>
+                    {% endif %}
+
+                    <button type="submit" class="continue-button">Войти</button>
+                </form>
+            </div>
+
+            <!-- ФУТЕР -->
+            <div class="auth-footer-info">
+                <span class="auth-group-name">Group "Flicker-Team"</span>
+                <span class="auth-year">2025</span>
+            </div>
+        </div>
+
+        <!-- ПРАВАЯ ПАНЕЛЬ -->
+        <div class="image-panel"></div>
+    </div>
+
+    <script>
+        // Функция проверки, авторизован ли пользователь (есть ли рабочий токен в куке)
+        async function checkAuthAndRedirect() {
+            try {
+                const resp = await fetch('/users/me', {
+                    method: 'GET',
+                    credentials: 'include',
+                });
+                if (resp.ok) {
+                    // Уже авторизован — сразу в чаты
+                    window.location.replace('/');
+                }
+            } catch (e) {
+                // Если ошибка сети/запроса — ничего не делаем, просто остаёмся на странице авторизации
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            // На всякий случай проверяем авторизацию и с фронта
+            checkAuthAndRedirect();
+
+            const tabParam = "{{ tab or 'register' }}";
+            const tabButtons = document.querySelectorAll('.tab-button');
+            const registerForm = document.getElementById('register-form');
+            const loginForm = document.getElementById('login-form');
+
+            function switchForm(tab) {
+                const isRegister = tab === 'register';
+                registerForm.classList.toggle('active', isRegister);
+                loginForm.classList.toggle('active', !isRegister);
+
+                tabButtons.forEach(button => {
+                    const active = button.dataset.tab === tab;
+                    button.classList.toggle('active', active);
+                    button.classList.toggle('inactive', !active);
+                });
+            }
+
+            // Начальная вкладка (с сервера)
+            switchForm(tabParam);
+
+            // Переключение вкладок
+            tabButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    const tab = button.dataset.tab;
+                    switchForm(tab);
+                    // обновим URL без перезагрузки
+                    const newUrl = new URL(window.location);
+                    newUrl.searchParams.set('tab', tab);
+                    history.replaceState(null, '', newUrl);
+                });
+            });
+
+            // Переключение видимости пароля
+            document.addEventListener('click', function(e) {
+                const toggleBtn = e.target.closest('.toggle-password');
+                if (!toggleBtn) return;
+
+                const input = toggleBtn.closest('.password-input-container').querySelector('.password-input');
+                const eyeOpen = toggleBtn.querySelector('.eye-open');
+                const eyeClosed = toggleBtn.querySelector('.eye-closed');
+
+                if (!input || !eyeOpen || !eyeClosed) return;
+
+                const isPassword = input.type === 'password';
+                // Если пароль скрыт - показываем его (и показываем иконку закрытого глаза)
+                // Если пароль виден - скрываем его (и показываем иконку открытого глаза)
+                input.type = isPassword ? 'text' : 'password';
+                eyeOpen.style.display = isPassword ? 'none' : 'block';
+                eyeClosed.style.display = isPassword ? 'block' : 'none';
+
+                input.focus();
+                toggleBtn.style.animation = 'shake 0.4s ease';
+                setTimeout(() => toggleBtn.style.animation = '', 400);
+            });
+        });
+
+        // При возврате по "назад" из BFCache (back-forward cache) тоже проверяем авторизацию
+        window.addEventListener('pageshow', function(event) {
+            if (event.persisted) {
+                checkAuthAndRedirect();
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,979 @@
+<!DOCTYPE html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title></title>
+    <link rel="stylesheet" href="/chats_static/css/base.css" />
+    <link rel="stylesheet" href="/chats_static/css/layout.css" />
+    <link rel="stylesheet" href="/chats_static/css/settings.css" />
+    <link rel="stylesheet" href="/chats_static/chats.css" />
+  </head>
+  <body
+    data-user-email="{{ user_email }}"
+    data-user-id="{{ user_id }}"
+    data-user-name="{{ username }}"
+    data-user-avatar="{{ user_profile_picture }}"
+    data-initial-chat-slug="{{ initial_chat_slug or '' }}"
+  >
+    <script>
+      const API_BASE_URL = window.location.origin;
+      window.CURRENT_USER_EMAIL = "{{ user_email }}";
+      window.CURRENT_USER_ID = "{{ user_id }}";
+    </script>
+
+    {% macro settings_item(title, subtitle='', icon='', highlighted=false,
+    show_arrow=true, is_last=false) %}
+    <div
+      class="settings-item {% if highlighted %}settings-item-highlighted{% endif %} {% if is_last %}settings-item-last{% endif %}"
+    >
+      <div class="settings-item-content">
+        <div class="settings-item-left">
+          {% if icon %}
+          <div class="settings-item-icon">
+            <img src="{{ icon }}" alt="Avatar" class="settings-avatar" />
+          </div>
+          {% endif %}
+          <div class="settings-item-text">
+            <div class="settings-item-title">{{ title }}</div>
+            {% if subtitle %}
+            <div class="settings-item-subtitle">{{ subtitle | safe }}</div>
+            {% endif %}
+          </div>
+        </div>
+        {% if show_arrow %}
+        <div class="settings-item-arrow">
+          <img src="/images/chevron-left.svg" alt="Arrow" />
+        </div>
+        {% endif %}
+      </div>
+      <div class="settings-item-divider"></div>
+    </div>
+    {% endmacro %}
+
+    <div class="container">
+      <div class="app">
+        <aside class="sidebar">
+          <nav class="menu">
+            <div class="menu-top">
+              <button
+                class="nav-button active"
+                id="chatsButton"
+                data-tab="chats"
+              >
+                <div class="nav-icon-container">
+                  <img src="/images/message-circle-white.svg" alt="Чаты" />
+                </div>
+                <span>Чаты</span>
+              </button>
+              <button class="nav-button" id="channelsButton">
+                <div class="nav-icon-container">
+                  <img src="/images/smiley-happy.svg" alt="Каналы" />
+                </div>
+                <span>Каналы</span>
+              </button>
+              <button class="nav-button" id="groupsButton">
+                <div class="nav-icon-container">
+                  <img src="/images/grops.svg" alt="Группы" />
+                </div>
+                <span>Группы</span>
+              </button>
+              <button class="nav-button" id="botsButton">
+                <div class="nav-icon-container">
+                  <img src="/images/stars.svg" alt="Боты" />
+                </div>
+                <span>Боты</span>
+              </button>
+            </div>
+            <ul class="nav"></ul>
+            <div class="menu-bottom">
+              <button class="nav-button" id="contactsButton" data-tab="contacts">
+                <div class="nav-icon-container">
+                  <img src="/images/user-profile-circle.svg" alt="Контакты" />
+                </div>
+                <span>Контакты</span>
+              </button>
+              <button class="nav-button" id="callsButton">
+                <div class="nav-icon-container">
+                  <img src="/images/phone.svg" alt="Звонки" />
+                </div>
+                <span>Звонки</span>
+              </button>
+              <button
+                class="nav-button"
+                id="settingsButton"
+                data-tab="settings"
+              >
+                <div class="nav-icon-container">
+                  <img src="/images/настройки.svg" alt="Настройки" />
+                </div>
+                <span>Настройки</span>
+              </button>
+            </div>
+          </nav>
+        </aside>
+
+        <aside class="chat-list" id="chatListSection">
+          <div class="search">
+            <form
+              action="/"
+              method="GET"
+              class="search-form"
+              id="searchForm"
+            >
+              <input
+                type="text"
+                name="search_query"
+                placeholder="Поиск..."
+                value="{{ current_search_query or '' }}"
+                id="searchInput"
+                class="search-input"
+              />
+              <button type="submit" class="search-submit-btn">
+                <img
+                  src="/images/search-01.svg"
+                  alt="Поиск"
+                  class="search-icon"
+                />
+              </button>
+              <button
+                id="searchClearBtn"
+                class="search-clear-btn hidden"
+                type="button"
+                aria-label="Очистить поиск"
+              >
+                <!-- Крестик -->
+                &times;
+              </button>
+            </form>
+          </div>
+
+          <div
+            class="message-search-results hidden"
+            id="messageSearchResults"
+          >
+            <div class="message-search-results-header">
+              Поиск по сообщениям
+            </div>
+            <div
+              class="message-search-results-list"
+              id="messageSearchResultsList"
+            ></div>
+            <div
+              class="message-search-results-empty hidden"
+              id="messageSearchResultsEmpty"
+            >
+              Ничего не найдего
+            </div>
+          </div>
+          <div class="chat-list-scroll">
+            <!-- Результаты мгновенного поиска пользователей (JS) -->
+            <ul
+              id="userSearchResultsUl"
+              class="user-search-results"
+              style="display: none"
+            ></ul>
+
+            <!-- Основной список чатов -->
+            <ul id="chatListUl">
+              {% if search_results %}
+              <li class="search-results-header">
+                <span>Результаты поиска:</span>
+              </li>
+              {% for user in search_results %}
+              <li class="search-result-item-list">
+                <button
+                  type="button"
+                  class="view-user-profile-btn"
+                  data-user-email="{{ user.email }}"
+                >
+                  <img
+                    src="{{ user.profile_picture or '../images/юзер.svg' }}"
+                    alt="Avatar"
+                  />
+                  <div class="search-user-details">
+                    <span class="search-user-name"
+                      >{{ user.full_name or user.username }}</span
+                    >
+                    <span class="search-user-email">{{ user.email }}</span>
+                  </div>
+                </button>
+              </li>
+              {% endfor %} {% if not search_results and current_search_query %}
+              <li class="no-results-message">Пользователи не найдены.</li>
+              {% endif %}
+              <li class="sidebar-divider"><div class="divider-line"></div></li>
+              <li><span>Ваши чаты:</span></li>
+              {% endif %} {% for chat in user_chats %} {% set chat = chat %}
+              <li>
+                <button
+                  type="button"
+                  class="chat-list-item-btn"
+                  data-chat-id="{{ chat.chat_id }}"
+                  data-interlocutor-email="{{ chat.interlocutor_email or '' }}"
+                  data-interlocutor-username="{{ chat.interlocutor_username or '' }}"
+                  data-chat-name="{{ chat.chat_title }}"
+                  data-contact-display-name="{{ chat.contact_display_name or '' }}"
+                  data-avatar-url="{{ chat.chat_avatar or '../images/юзер.svg' }}"
+                  data-is-group-chat="{{ 'true' if chat.is_group else 'false' }}"
+                  data-is-blocked="{{ 'true' if chat.is_blocked else 'false' }}"
+                  data-last-timestamp="{{ (chat.last_message_timestamp or chat.created_at).isoformat() }}"
+                  data-last-sender-email="{{ chat.last_message_sender_email or '' }}"
+                  data-is-online="{{ 'true' if chat.is_online else 'false' }}"
+                  data-last-seen="{{ chat.last_seen or '' }}"
+                  data-is-bot="{{ 'true' if chat.is_bot else 'false' }}"
+                  data-is-favorite="{{ 'true' if chat.is_favorite else 'false' }}"
+                >
+                  <img
+                    src="{{ chat.chat_avatar or '../images/юзер.svg' }}"
+                    alt="Chat Avatar"
+                  />
+
+                  {% if chat.is_online and not chat.is_bot %}
+                  <div class="online-status-dot"></div>
+                  {% endif %}
+
+                  <div class="chat-info">
+                    <div class="chat-name">{{ chat.contact_display_name or chat.chat_title }}</div>
+                    <div
+                      class="last-message {% if chat.is_typing %}typing-status{% endif %}"
+                      data-chat-id="{{ chat.chat_id }}"
+                      data-original-text="{{ chat.last_message_content or 'Нет сообщений' }}"
+                    >
+                      {% if chat.is_typing %} Печатает... {% else %} {{
+                      chat.last_message_content or "Нет сообщений" }} {% endif
+                      %}
+                    </div>
+                  </div>
+
+                  <span class="chat-timestamp">
+                    <span
+                      class="chat-list-ticks"
+                      data-chat-id="{{ chat.chat_id }}"
+                    >
+                      {% if chat.last_message_status == 'read' %}
+                      <img src="/images/read.svg" alt="Прочитано" />
+                      {% elif chat.last_message_status == 'sent' %}
+                      <img src="/images/no_read.svg" alt="Отправлено" />
+                      {% endif %}
+                    </span>
+                    <span class="chat-list-time"
+                      >{{ chat.last_message_timestamp | format_time }}</span
+                    >
+                  </span>
+
+                  {% if chat.unread_count | default(0) > 0 %}
+                  <div class="unread-count">{{ chat.unread_count }}</div>
+                  {% endif %}
+                </button>
+              </li>
+              {% endfor %}
+            </ul>
+          </div>
+        </aside>
+
+        <main class="chat-empty" id="chatEmptyState">
+          <div class="chat-empty__content">
+            <div class="chat-empty__illustration">
+              <img src="/images/empty-chat-icon.jpg" alt="Empty chat" />
+            </div>
+            <h1 class="chat-empty__title">Напишите первое сообщение!</h1>
+            <button
+              type="button"
+              class="chat-empty__button"
+              id="startNewChatBtn"
+            >
+              <span>Написать</span>
+            </button>
+          </div>
+        </main>
+
+        <main class="chat-window hidden" id="chatWindow">
+          <header class="chat-header" id="chatHeaderClickable">
+            <div class="chat-header-left">
+              <button class="chat-header-btn back-btn" id="backToChatListBtn">
+                <img src="/images/chevron-left.svg" alt="Назад" />
+              </button>
+              <div class="avatar-container" id="avatar-container">
+                <img
+                  id="currentChatAvatar"
+                  src="../images/юзер.svg"
+                  alt="Chat Avatar"
+                />
+              </div>
+              <div class="chat-info-header" id="chat-info-header">
+                <h2 id="currentChatTitle">Название Чата</h2>
+                <span id="currentChatStatus" class="chat-status-header"></span>
+              </div>
+            </div>
+
+            <div class="chat-menu-container" id="chat-menu-container">
+              <button class="chat-header-btn search-btn" id="chatSearchBtn">
+                <img src="/images/лупа.svg" alt="Поиск" />
+              </button>
+              <button class="chat-header-btn phone-btn" id="chatCallBtn">
+                <img src="/images/phones.svg" alt="Звонок" />
+              </button>
+              <div
+                class="chat-unblock-container hidden"
+                id="chat-unblock-container"
+              >
+                <button id="unblockUserBtn" class="unblock-btn">
+                  Разблокировать
+                </button>
+              </div>
+              <button class="chat-header-btn menu-btn" id="menuToggleBtn">
+                <img src="/images/dot-horizontal.svg" alt="Menu" />
+              </button>
+              <div class="chat-menu-dropdown hidden" id="chatMenuDropdown">
+                <button class="chat-menu-item">Очистить историю</button>
+                <button class="chat-menu-item">Удалить чат</button>
+                <button class="chat-menu-item">Пожаловаться</button>
+                <button class="chat-menu-item" id="blockUserBtn">
+                  Заблокировать
+                </button>
+              </div>
+            </div>
+
+            <!-- Поиск внутри чата (оверлей в хедере) -->
+            <div class="chat-search-wrapper hidden" id="chatSearchWrapper">
+              <div class="chat-search-bar" id="chatSearchBar" data-state="idle">
+                <button
+                  type="button"
+                  class="chat-search-icon-btn"
+                  aria-label="Поиск"
+                >
+                  <span class="chat-search-icon-surface">
+                    <img
+                      src="/images/search-01.svg"
+                      alt="Поиск"
+                      id="chatSearchIcon"
+                    />
+                  </span>
+                </button>
+                <div class="chat-search-body">
+                  <input
+                    type="text"
+                    id="chatSearchInput"
+                    class="chat-search-input"
+                    placeholder="Найти..."
+                    autocomplete="off"
+                  />
+                  <div class="chat-search-display">
+                    <span class="chat-search-count" id="chatSearchCount"></span>
+                    <span
+                      class="chat-search-empty-label"
+                      id="chatSearchEmptyLabel"
+                      >Ничего не найдего</span
+                    >
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  class="chat-search-clear-btn hidden"
+                  id="chatSearchClearBtn"
+                  aria-label="Очистить поиск"
+                >
+                  <span class="chat-search-clear-surface">
+                    <img
+                      src="/images/x-02-blue.svg"
+                      alt="Закрыть"
+                      id="chatSearchClearIcon"
+                    />
+                  </span>
+                </button>
+              </div>
+            </div>
+          </header>
+
+          <div class="chat-messages" id="chatMessages"></div>
+
+          <div class="chat-input-container" id="chat-input-container">
+            <div class="reply-preview hidden" id="replyPreview">
+              <div class="reply-preview-content">
+                <div class="reply-preview-info" id="replyPreviewInfo"></div>
+                <button
+                  type="button"
+                  class="reply-preview-close"
+                  id="replyPreviewClose"
+                >
+                  ×
+                </button>
+              </div>
+            </div>
+
+            <div class="attachment-menu hidden" id="attachmentMenu">
+              <button
+                type="button"
+                class="attachment-menu-item"
+                id="photoVideoBtn"
+              >
+                <span>Фото или видео</span>
+                <img src="/images/image-03.svg" alt="Фото" />
+              </button>
+              <button type="button" class="attachment-menu-item" id="fileBtn">
+                <span>Файл</span>
+                <img src="/images/file.svg" alt="Файл" />
+              </button>
+              <button type="button" class="attachment-menu-item">
+                <span>Геолокация</span>
+                <img src="/images/marker-02.svg" alt="Геолокация" />
+              </button>
+              <button type="button" class="attachment-menu-item">
+                <span>Музыка</span>
+                <img src="/images/note-02.svg" alt="Музыка" />
+              </button>
+            </div>
+
+            <input
+              type="file"
+              id="fileInput"
+              accept="*/*"
+              style="display: none"
+            />
+            <input
+              type="file"
+              id="imageVideoInput"
+              accept="image/*,video/*"
+              style="display: none"
+              multiple
+            />
+
+            <form id="messageForm" class="chat-input-form">
+              <div class="emoji-picker hidden" id="emojiPicker">
+                <div class="emoji-categories">
+                  <button
+                    type="button"
+                    class="emoji-category-btn active"
+                    data-category="smileys"
+                  >
+                    😀
+                  </button>
+                  <button
+                    type="button"
+                    class="emoji-category-btn"
+                    data-category="animals"
+                  >
+                    🐻
+                  </button>
+                  <button
+                    type="button"
+                    class="emoji-category-btn"
+                    data-category="food"
+                  >
+                    🍕
+                  </button>
+                  <button
+                    type="button"
+                    class="emoji-category-btn"
+                    data-category="travel"
+                  >
+                    🚗
+                  </button>
+                  <button
+                    type="button"
+                    class="emoji-category-btn"
+                    data-category="objects"
+                  >
+                    💡
+                  </button>
+                  <button
+                    type="button"
+                    class="emoji-category-btn"
+                    data-category="symbols"
+                  >
+                    ❤️
+                  </button>
+                </div>
+                <div class="emoji-container" id="emojiContainer"></div>
+              </div>
+
+              <button
+                type="button"
+                class="input-icon-btn smiley-icon"
+                id="smileyIcon"
+              >
+                <img src="/images/smiley-happy.svg" alt="Смайлик" />
+              </button>
+
+              <input
+                type="text"
+                id="messageInput"
+                name="message_content"
+                class="chat-input-field"
+                placeholder="Написать..."
+                autocomplete="off"
+              />
+
+              <button
+                type="button"
+                class="input-icon-btn mic-icon"
+                id="micIcon"
+              >
+                <img
+                  src="/images/microphone-02.svg"
+                  alt="Голосовое сообщение"
+                />
+              </button>
+
+              <button
+                type="button"
+                id="attachmentIcon"
+                class="input-icon-btn attachment-icon"
+              >
+                <img src="/images/paperclip-01.svg" alt="Вложение" />
+              </button>
+
+              <button type="submit" id="sendButton" class="send-button hidden">
+                <img src="/images/pointer-02.svg" alt="Отправить" />
+              </button>
+            </form>
+          </div>
+
+          <div
+            class="voice-recording-button hidden"
+            id="voiceRecordingButton"
+          >
+            <div class="voice-recording-rectangle">
+              <div class="voice-waveform-recording" id="voiceWaveformRecording">
+                <!-- Белая полоска волны будет добавлена через JS -->
+              </div>
+              <div class="voice-timer" id="voiceTimer">00:00</div>
+            </div>
+            <div class="voice-recording-circle" id="voiceRecordingCircle">
+              <svg width="56" height="56" viewBox="0 0 35 35" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M3.63574 19.5071C4.12055 22.8382 5.78847 25.8834 8.33437 28.0856C10.8803 30.2878 14.1339 31.4998 17.5001 31.4998C20.8663 31.4998 24.12 30.2878 26.6659 28.0856C29.2118 25.8834 30.8797 22.8382 31.3645 19.5071M17.5021 3.49976C15.9101 3.49976 14.3833 4.13219 13.2575 5.25792C12.1318 6.38366 11.4994 7.91049 11.4994 9.50252V17.5062C11.4994 19.0982 12.1318 20.6251 13.2575 21.7508C14.3833 22.8765 15.9101 23.509 17.5021 23.509C19.0942 23.509 20.621 22.8765 21.7467 21.7508C22.8725 20.6251 23.5049 19.0982 23.5049 17.5062V9.50252C23.5049 7.91049 22.8725 6.38366 21.7467 5.25792C20.621 4.13219 19.0942 3.49976 17.5021 3.49976Z" stroke="#346AFE" stroke-width="2.91667" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+          </div>
+
+          <div
+            class="context-menu-overlay hidden"
+            id="contextMenuOverlay"
+          ></div>
+
+          <div class="custom-context-menu hidden" id="messageContextMenu">
+            <ul>
+              <li class="context-menu-item" data-action="reply">
+                <button type="button">
+                  <span>Ответить</span>
+                  <div class="context-menu-icon" id="icon-reply"></div>
+                </button>
+              </li>
+              <li class="context-menu-item" data-action="copy">
+                <button type="button">
+                  <span>Скопировать</span>
+                  <div class="context-menu-icon" id="icon-copy"></div>
+                </button>
+              </li>
+              <li class="context-menu-item" data-action="edit">
+                <button type="button">
+                  <span>Изменить</span>
+                  <div class="context-menu-icon" id="icon-edit"></div>
+                </button>
+              </li>
+              <li class="context-menu-item" data-action="pin">
+                <button type="button">
+                  <span>Закрепить</span>
+                  <div class="context-menu-icon" id="icon-pin"></div>
+                </button>
+              </li>
+              <li class="context-menu-item" data-action="forward">
+                <button type="button">
+                  <span>Переслать</span>
+                  <div class="context-menu-icon" id="icon-forward"></div>
+                </button>
+              </li>
+              <li class="context-menu-item delete" data-action="delete">
+                <button type="button">
+                  <span>Удалить</span>
+                  <div class="context-menu-icon" id="icon-delete"></div>
+                </button>
+              </li>
+              <li class="context-menu-item" data-action="select">
+                <button type="button">
+                  <span>Выбрать</span>
+                  <div class="context-menu-icon" id="icon-select"></div>
+                </button>
+              </li>
+            </ul>
+          </div>
+
+          <!-- Модалка подтверждения удаления сообщения -->
+          <div
+            class="delete-confirm-overlay hidden"
+            id="deleteConfirmOverlay"
+          >
+            <div class="delete-confirm-modal" id="deleteConfirmModal">
+              <div
+                class="delete-confirm-option"
+                data-delete-mode="all"
+                id="deleteForAllOption"
+              >
+                <div class="delete-confirm-text">Удалить у всех</div>
+                <div class="delete-confirm-icon">
+                  <svg width="18" height="20" viewBox="0 0 18 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M1 4.17647L17 4.17647M13 19H5C3.89543 19 3 18.0519 3 16.8824V5.23529C3 4.65052 3.44772 4.17647 4 4.17647H14C14.5523 4.17647 15 4.65052 15 5.23529V16.8824C15 18.0519 14.1046 19 13 19ZM7 4.17647H11C11.5523 4.17647 12 3.70242 12 3.11765V2.05882C12 1.47405 11.5523 1 11 1H7C6.44772 1 6 1.47405 6 2.05882V3.11765C6 3.70242 6.44772 4.17647 7 4.17647Z" stroke="#E46261" stroke-width="2" stroke-linecap="round"/>
+                  </svg>
+                </div>
+              </div>
+
+              <div class="delete-confirm-divider"></div>
+
+              <div
+                class="delete-confirm-option"
+                data-delete-mode="self"
+                id="deleteForSelfOption"
+              >
+                <div class="delete-confirm-text">Удалить у себя</div>
+                <div class="delete-confirm-icon">
+                  <svg width="18" height="20" viewBox="0 0 18 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M1 4.17647L17 4.17647M13 19H5C3.89543 19 3 18.0519 3 16.8824V5.23529C3 4.65052 3.44772 4.17647 4 4.17647H14C14.5523 4.17647 15 4.65052 15 5.23529V16.8824C15 18.0519 14.1046 19 13 19ZM7 4.17647H11C11.5523 4.17647 12 3.70242 12 3.11765V2.05882C12 1.47405 11.5523 1 11 1H7C6.44772 1 6 1.47405 6 2.05882V3.11765C6 3.70242 6.44772 4.17647 7 4.17647Z" stroke="#E46261" stroke-width="2" stroke-linecap="round"/>
+                  </svg>
+                </div>
+              </div>
+            </div>
+          </div>
+        </main>
+
+        <!-- Профиль пользователя (правая боковая панель по Figma) -->
+        <aside class="profile-section hidden" id="profileSection">
+          <div class="profile-container">
+            <div class="profile-frame">
+              <!-- Frame 136: Header с аватаром, именем, телефоном и "Цитата дня!" -->
+              <div class="profile-header-section">
+                <div class="profile-header-background" id="profileHeaderBackground">
+                  <img id="profileHeaderBgImg" src="" alt="" />
+                  <button class="profile-back-btn" id="profileBackBtn">
+                    <img src="/images/chevron-left.svg" alt="Назад" />
+                  </button>
+                </div>
+                <div class="profile-header-info">
+                  <h2 class="profile-name" id="profileName">Мама ⭐️</h2>
+                  <p class="profile-email" id="profileEmail">user@example.com</p>
+                  <p class="profile-quote" id="profileQuote">Цитата дня!</p>
+                </div>
+              </div>
+
+              <!-- Frame 151: Кнопки действий -->
+              <div class="profile-actions-section">
+                <button class="profile-action-button" id="profileCallBtn">
+                  <img src="/images/call.svg" alt="Звонок" />
+                  <span>Звонок</span>
+                </button>
+                <button class="profile-action-button" id="profileVideoCallBtn">
+                  <img src="/images/video-on.svg" alt="Видеозвонок" />
+                  <span>Видеозвонок</span>
+                </button>
+                <button class="profile-action-button" id="profileMessageBtn">
+                  <img src="/images/message-square.svg" alt="Сообщение" />
+                  <span>Сообщение</span>
+                </button>
+                <button class="profile-action-button" id="profileGiftBtn">
+                  <img src="/images/gift-01.svg" alt="Подарок" />
+                  <span>Подарок</span>
+                </button>
+                <button class="profile-action-button profile-menu-btn" id="profileMenuBtn">
+                  <img src="/images/dot-horizontal.svg" alt="Меню" />
+                </button>
+              </div>
+
+              <!-- Frame 148: Секция медиа -->
+              <div class="profile-media-section">
+                <div class="profile-media-tabs">
+                  <button class="profile-media-tab active" data-tab="media">Медиа</button>
+                  <button class="profile-media-tab" data-tab="links">Ссылки</button>
+                  <button class="profile-media-tab" data-tab="files">Файлы</button>
+                  <button class="profile-media-tab" data-tab="voice">Голосовые</button>
+                </div>
+                <div class="profile-content-area" id="profileContentArea">
+                  <!-- Медиа/Ссылки/Файлы/Голосовые будут добавлены через JavaScript -->
+                </div>
+              </div>
+            </div>
+          </div>
+        </aside>
+
+        <div class="settings-section hidden" id="settingsSection">
+          <section class="settings-container">
+            <h1 class="settings-title">Настройки</h1>
+            <div class="settings-list">
+              {{ settings_item('Юзер456', '+7 (999) 999-99-99<br />@ник',
+              '/images/юзер.svg', True, True, False) }} {{ settings_item('Мой
+              профиль', 'Как выглядит профиль у других людей', '', False, True,
+              False) }} {{ settings_item('Кошелек', 'Балансы, переводы', '',
+              False, True, False) }} {{ settings_item('Уведомления и звуки',
+              'Изменение скорости звука', '', False, True, False) }} {{
+              settings_item('Конфиденциальность', 'Пароль, привязка к почте',
+              '', False, True, False) }} {{ settings_item('Хранилище и память',
+              'Очистить память', '', False, True, False) }} {{
+              settings_item('Активные сессии', 'С каких устройств был выполнен
+              вход', '', False, True, False) }} {{ settings_item('Оформление',
+              'Обои, цвет текста и стиль иконок', '', False, True, False) }} {{
+              settings_item('Стикеры и эмоджи', '', '', False, True, False) }}
+              {{ settings_item('Поддержка и вопросы', 'Пишите нам на почту:
+              abcd@help.com', '', False, False, True) }}
+            </div>
+          </section>
+          <aside class="settings-info">
+            <div class="settings-info-content">
+              <div class="settings-info-illustration">
+                <img src="/images/note-02.png" alt="Info" />
+              </div>
+              <div class="settings-info-text">
+                Интересный факт: коты чаще всего левши, нежели чем кошки
+              </div>
+            </div>
+          </aside>
+        </div>
+
+        <!-- Контакты: отдельный экран -->
+        <div class="contacts-section hidden" id="contactsSection">
+          <div class="contacts-main-wrapper">
+            <!-- Основной контент -->
+            <div class="contacts-content-wrapper">
+              <!-- Заголовок -->
+              <div class="contacts-header-section">
+                <div class="contacts-header-row">
+                  <h1 class="contacts-main-title">Контакты</h1>
+                  <div class="contacts-header-actions">
+                    <button class="contacts-sort-btn" id="contactsSortBtn">Сортировка</button>
+                    <button class="contacts-add-btn" id="openAddContactBtn">
+                      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M12 5V19M5 12H19" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                      </svg>
+                      <span>Новый контакт</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Список контактов -->
+              <div class="contacts-list-wrapper">
+                <div class="contacts-empty hidden" id="contactsEmpty">
+                  Пока нет контактов
+                </div>
+                <ul class="contacts-list-main" id="contactsList"></ul>
+              </div>
+            </div>
+
+            <!-- Правая панель с иллюстрацией -->
+            <aside class="contacts-side-panel">
+              <div class="contacts-illustration-container">
+                <div class="contacts-illustration">
+                  <svg width="481" height="458" viewBox="0 0 481 458" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <!-- Упрощенная иллюстрация человека с ноутбуком -->
+                    <circle cx="240" cy="120" r="50" stroke="#02060F" stroke-width="2" fill="none"/>
+                    <path d="M190 220 Q240 200 290 220" stroke="#02060F" stroke-width="2" fill="none"/>
+                    <rect x="160" y="280" width="160" height="100" rx="8" stroke="#02060F" stroke-width="2" fill="none"/>
+                    <line x1="200" y1="320" x2="280" y2="320" stroke="#02060F" stroke-width="2"/>
+                    <line x1="200" y1="350" x2="280" y2="350" stroke="#02060F" stroke-width="2"/>
+                  </svg>
+                </div>
+                <div class="contacts-side-content">
+                  <p class="contacts-side-text">
+                    У вас <span id="contactsCountDisplay">25</span> контактов. Так держать! Приглашайте друзей и родных по ссылке:
+                  </p>
+                  <button class="contacts-invite-link-btn" id="contactsInviteLinkBtn">
+                    (название ссылки)
+                  </button>
+                </div>
+              </div>
+            </aside>
+          </div>
+        </div>
+
+        <!-- Модалка добавления контакта -->
+        <div class="modal-backdrop hidden" id="addContactModal">
+          <div class="add-contact-modal">
+            <div class="add-contact-header">
+              <div>
+                <h3>Новый контакт</h3>
+                <p>Имя обязательно, фамилия — по желанию</p>
+              </div>
+              <button class="modal-close-btn" id="addContactCloseBtn" aria-label="Закрыть">×</button>
+            </div>
+            <form id="addContactForm" class="add-contact-form">
+              <label class="form-label">Имя*</label>
+              <input type="text" id="contactFirstName" class="form-input" placeholder="Имя" required />
+              <label class="form-label">Фамилия</label>
+              <input type="text" id="contactLastName" class="form-input" placeholder="Фамилия (необязательно)" />
+              <label class="form-label">Почта</label>
+              <input type="email" id="contactEmail" class="form-input" placeholder="example@mail.com" required />
+              <div class="form-error hidden" id="addContactError"></div>
+              <div class="add-contact-actions">
+                <button type="button" class="secondary-btn" id="cancelAddContact">Отмена</button>
+                <button type="submit" class="primary-btn">Добавить</button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <!-- Секция групп -->
+        <div class="groups-section hidden" id="groupsSection">
+          <div class="groups-main-wrapper">
+            <!-- Левая часть: список групп -->
+            <div class="groups-content-wrapper">
+              <div class="groups-header-section">
+                <div class="groups-header-row">
+                  <h1 class="groups-main-title">Группы</h1>
+                  <button class="groups-create-btn" id="openCreateGroupBtn">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                      <path d="M12 5V19M5 12H19" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                    <span>Создать новую группу</span>
+                  </button>
+                </div>
+              </div>
+              <div class="groups-list-wrapper">
+                <div class="groups-empty hidden" id="groupsEmpty">
+                  Пока нет групп
+                </div>
+                <ul class="groups-list-main" id="groupsList"></ul>
+              </div>
+            </div>
+            
+            <!-- Правая часть: окно чата группы -->
+            <main class="groups-chat-empty" id="groupsChatEmptyState">
+              <div class="chat-empty__content">
+                <div class="chat-empty__illustration">
+                  <img src="/images/empty-chat-icon.jpg" alt="Empty chat" />
+                </div>
+                <h1 class="chat-empty__title">Выберите группу для переписки</h1>
+              </div>
+            </main>
+            
+            <main class="groups-chat-window hidden" id="groupsChatWindow">
+              <!-- Используем тот же хедер и структуру, что и в обычном чате -->
+              <header class="chat-header" id="groupsChatHeaderClickable">
+                <div class="chat-header-left">
+                  <button class="chat-header-btn back-btn" id="backToGroupsListBtn">
+                    <img src="/images/chevron-left.svg" alt="Назад" />
+                  </button>
+                  <div class="avatar-container" id="groupsAvatar-container">
+                    <img
+                      id="groupsCurrentChatAvatar"
+                      src="../images/юзер.svg"
+                      alt="Group Avatar"
+                    />
+                  </div>
+                  <div class="chat-info-header" id="groupsChat-info-header">
+                    <h2 id="groupsCurrentChatTitle">Название Группы</h2>
+                    <span id="groupsCurrentChatStatus" class="chat-status-header"></span>
+                  </div>
+                </div>
+
+                <div class="chat-menu-container" id="groupsChat-menu-container">
+                  <button class="chat-header-btn search-btn" id="groupsChatSearchBtn">
+                    <img src="/images/лупа.svg" alt="Поиск" />
+                  </button>
+                  <button class="chat-header-btn phone-btn" id="groupsChatCallBtn">
+                    <img src="/images/phones.svg" alt="Звонок" />
+                  </button>
+                  <button class="chat-header-btn menu-btn" id="groupsMenuToggleBtn">
+                    <img src="/images/dot-horizontal.svg" alt="Menu" />
+                  </button>
+                  <div class="chat-menu-dropdown hidden" id="groupsChatMenuDropdown">
+                    <button class="chat-menu-item">Очистить историю</button>
+                    <button class="chat-menu-item">Удалить группу</button>
+                    <button class="chat-menu-item">Покинуть группу</button>
+                  </div>
+                </div>
+              </header>
+
+              <div class="chat-messages" id="groupsChatMessages"></div>
+
+              <div class="chat-input-container" id="groupsChat-input-container">
+                <form id="groupsMessageForm" class="chat-input-form">
+                  <button
+                    type="button"
+                    class="input-icon-btn smiley-icon"
+                    id="groupsSmileyIcon"
+                  >
+                    <img src="/images/smiley-happy.svg" alt="Смайлик" />
+                  </button>
+
+                  <input
+                    type="text"
+                    id="groupsMessageInput"
+                    name="message_content"
+                    class="chat-input-field"
+                    placeholder="Написать..."
+                    autocomplete="off"
+                  />
+
+                  <button
+                    type="button"
+                    class="input-icon-btn mic-icon"
+                    id="groupsMicIcon"
+                  >
+                    <img
+                      src="/images/microphone-02.svg"
+                      alt="Голосовое сообщение"
+                    />
+                  </button>
+
+                  <button
+                    type="button"
+                    id="groupsAttachmentIcon"
+                    class="input-icon-btn attachment-icon"
+                  >
+                    <img src="/images/paperclip-01.svg" alt="Вложение" />
+                  </button>
+
+                  <button type="submit" id="groupsSendButton" class="send-button hidden">
+                    <img src="/images/pointer-02.svg" alt="Отправить" />
+                  </button>
+                </form>
+              </div>
+            </main>
+          </div>
+        </div>
+
+        <!-- Модалка создания группы -->
+        <div class="modal-backdrop hidden" id="createGroupModal">
+          <div class="create-group-modal">
+            <div class="create-group-header">
+              <div>
+                <h3>Создать новую группу</h3>
+                <p>Укажите название группы и выберите участников</p>
+              </div>
+              <button class="modal-close-btn" id="createGroupCloseBtn" aria-label="Закрыть">×</button>
+            </div>
+            <form id="createGroupForm" class="create-group-form">
+              <label class="form-label">Название группы*</label>
+              <input type="text" id="groupName" class="form-input" placeholder="Название группы" required />
+              
+              <label class="form-label">Аватар группы</label>
+              <div class="group-avatar-upload">
+                <input type="file" id="groupAvatarInput" accept="image/*" style="display: none" />
+                <div class="group-avatar-preview" id="groupAvatarPreview">
+                  <img id="groupAvatarImg" src="/images/юзер.svg" alt="Аватар группы" />
+                  <button type="button" class="group-avatar-change-btn" id="groupAvatarChangeBtn">Изменить</button>
+                </div>
+              </div>
+
+              <label class="form-label">Участники</label>
+              <div class="group-participants-section">
+                <div class="group-participants-search">
+                  <input type="text" id="groupParticipantSearch" class="form-input" placeholder="Поиск по email или username..." />
+                </div>
+                <div class="group-participants-list" id="groupParticipantsList"></div>
+                <div class="group-selected-participants" id="groupSelectedParticipants"></div>
+              </div>
+              
+              <div class="form-error hidden" id="createGroupError"></div>
+              <div class="create-group-actions">
+                <button type="button" class="secondary-btn" id="cancelCreateGroup">Отмена</button>
+                <button type="submit" class="primary-btn">Создать группу</button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <script type="module" src="/chats_static/js/main.js"></script>
+  </body>
+</html>
